@@ -1,9 +1,3 @@
-"""
-Yapay Zekâ Sağlayıcıları (Polimorfizm ve Adaptör Deseni).
-Ön Rapor Bölüm 8'deki YapayZekaSaglayici soyut sınıfı, OpenRouterSaglayici ve GeminiSaglayici alt sınıfları.
-OpenRouter API anahtarı (veya Gemini API anahtarı) tanımlıysa canlı LLM çağrısı yapar;
-tanımlı değilse veya kota/ağ hatası oluşursa uygulama içi gerçek verilerden kural tabanlı akıllı yanıt üretir.
-"""
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
 import httpx
@@ -12,16 +6,13 @@ from app.core.config import settings
 
 
 class YapayZekaSaglayici(ABC):
-    """Dil modeli çağrıları için ortak soyut arayüz."""
 
     @abstractmethod
     def metin_uret(self, prompt: str, language: str = "tr") -> str:
-        """Verilen istem (prompt) için metin yanıtı üretir."""
         raise NotImplementedError
 
 
 class OpenRouterSaglayici(YapayZekaSaglayici):
-    """OpenRouter (https://openrouter.ai/api/v1/chat/completions) çoklu LLM adaptörü."""
 
     ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 
@@ -82,7 +73,6 @@ class OpenRouterSaglayici(YapayZekaSaglayici):
 
 
 class GeminiSaglayici(YapayZekaSaglayici):
-    """Google Gemini API adaptörü."""
 
     def __init__(self, api_key: str = "", model: str = ""):
         self.api_key = (api_key or settings.GEMINI_API_KEY or "").strip()
@@ -126,7 +116,6 @@ class GeminiSaglayici(YapayZekaSaglayici):
 
 
 def mask_api_key(key: str) -> str:
-    """API anahtarını arayüzde güvenli göstermek için maskeler."""
     k = (key or "").strip()
     if not k:
         return ""
@@ -136,10 +125,6 @@ def mask_api_key(key: str) -> str:
 
 
 def ai_saglayici_sec(user: Optional[Any] = None) -> YapayZekaSaglayici:
-    """
-    Kullanıcının veya sistemin (.env) OpenRouter API anahtarı varsa OpenRouterSaglayici,
-    yoksa GeminiSaglayici döndürür.
-    """
     user_or_key = getattr(user, "openrouter_api_key", "") if user else ""
     user_or_model = getattr(user, "openrouter_model", "") if user else ""
     effective_or_key = (user_or_key or settings.OPENROUTER_API_KEY or "").strip()

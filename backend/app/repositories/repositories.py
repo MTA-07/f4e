@@ -1,8 +1,3 @@
-"""
-Varlığa özgü Repository sınıfları (Kalıtım: TemelRepository).
-Ön Rapor Bölüm 8'deki PortfoyRepository, IslemRepository, GelirGiderRepository,
-KategoriRepository ve diğer veri erişim sınıflarını içerir.
-"""
 from datetime import date
 from typing import List, Optional
 from sqlalchemy.orm import Session

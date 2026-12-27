@@ -1,4 +1,3 @@
-"""SQLAlchemy veritabanı bağlantısı, oturum yönetimi ve otomatik şema göçü."""
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -13,12 +12,10 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 class Base(DeclarativeBase):
-    """Tüm ORM modellerinin türediği temel sınıf."""
     pass
 
 
 def ensure_schema_migrations() -> None:
-    """Mevcut SQLite veritabanına abonelik ve OpenRouter sütunlarını güvenle ekler."""
     if not settings.DATABASE_URL.startswith("sqlite"):
         return
     with engine.begin() as conn:
@@ -39,7 +36,6 @@ def ensure_schema_migrations() -> None:
 
 
 def get_db():
-    """FastAPI dependency injection için veritabanı oturumu."""
     db = SessionLocal()
     try:
         yield db

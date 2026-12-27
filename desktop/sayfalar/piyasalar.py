@@ -1,4 +1,3 @@
-"""Ekran 6 - Piyasalar: endeksler, canlı fiyat tablosu, yükselenler / düşenler."""
 from PyQt5.QtWidgets import (QComboBox, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
                              QVBoxLayout, QWidget)
 
@@ -33,7 +32,6 @@ class PiyasalarSayfasi(QWidget):
         ust.addWidget(self.btn_canli)
         duzen.addLayout(ust)
 
-        # Endeks kartları (BIST 100, BIST 30, USD/TRY, ...)
         self.endeks_duzeni = QHBoxLayout()
         self.endeks_kartlari = []
         for _ in range(6):

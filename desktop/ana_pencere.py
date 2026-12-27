@@ -1,7 +1,3 @@
-"""
-Ana pencere: Solda menü, sağda seçilen ekran (QStackedWidget).
-Her sayfa sınıfının bir yenile() metodu vardır; sayfa açıldığında çağrılır.
-"""
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (QFrame, QHBoxLayout, QLabel, QListWidget, QMainWindow, QPushButton,
                              QStackedWidget, QVBoxLayout, QWidget)
@@ -32,7 +28,6 @@ class AnaPencere(QMainWindow):
         ana.setContentsMargins(0, 0, 0, 0)
         ana.setSpacing(0)
 
-        # ---------- Sol menü ----------
         sol = QWidget()
         sol.setObjectName("solPanel")
         sol.setFixedWidth(232)
@@ -66,7 +61,6 @@ class AnaPencere(QMainWindow):
         for w in (logo, logo_alt, ayirici, self.menu, self.kullanici_etiketi, btn_cikis):
             sol_duzen.addWidget(w)
 
-        # ---------- Sayfalar ----------
         self.yigin = QStackedWidget()
         self.sayfalar = [
             ("Ana Panel", AnaPanelSayfasi()),
@@ -81,7 +75,6 @@ class AnaPencere(QMainWindow):
         for ad, sayfa in self.sayfalar:
             self.menu.addItem(ad)
             self.yigin.addWidget(sayfa)
-            # Plan değişince / profil güncellenince kullanıcı kutusunu tazele
             if hasattr(sayfa, "kullanici_degisti"):
                 sayfa.kullanici_degisti.connect(self.kullanici_bilgisini_guncelle)
             if hasattr(sayfa, "cikis_istendi"):
@@ -101,7 +94,7 @@ class AnaPencere(QMainWindow):
     def kullanici_bilgisini_guncelle(self):
         try:
             k = api.kullaniciyi_yenile()
-        except Exception:  # noqa: BLE001
+        except Exception:
             k = api.kullanici or {}
         ad = k.get("full_name", "")
         eposta = k.get("email", "")

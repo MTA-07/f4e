@@ -1,8 +1,3 @@
-"""
-F4E Python Backend Ana Giriş Noktası (FastAPI).
-Çalıştırmak için: uvicorn app.main:app --reload --port 8000
-Swagger dokümantasyonu: http://localhost:8000/docs
-"""
 from contextlib import asynccontextmanager
 import threading
 from fastapi import FastAPI
@@ -17,7 +12,6 @@ from app.services.services import HaberServisi, PiyasaServisi
 
 
 def _arkaplanda_canli_veri_cek() -> None:
-    """Sunucu açılışını bekletmeden arka planda canlı fiyatları ve güncel RSS haberlerini çeker."""
     db = SessionLocal()
     try:
         PiyasaServisi(db).toplu_canli_fiyat_yenile(VarlikRepository(db).list_all())
@@ -30,7 +24,6 @@ def _arkaplanda_canli_veri_cek() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Veritabanı tablolarını oluştur, şema göçlerini uygula ve başlangıç kataloğunu hazırla
     Base.metadata.create_all(bind=engine)
     ensure_schema_migrations()
     db = SessionLocal()

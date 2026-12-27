@@ -1,4 +1,3 @@
-"""F4E Backend uygulama yapılandırması, .env yükleyici ve Abonelik Planları kataloğu."""
 import os
 from pathlib import Path
 from typing import Any, Dict, List
@@ -9,7 +8,6 @@ ENV_PATH = BASE_DIR / ".env"
 
 
 def load_dotenv_file(env_path: Path = ENV_PATH) -> None:
-    """backend/.env dosyasındaki anahtar=değer çiftlerini os.environ'a yükler."""
     if not env_path.exists():
         return
     try:
@@ -29,7 +27,6 @@ def load_dotenv_file(env_path: Path = ENV_PATH) -> None:
 load_dotenv_file()
 
 
-# Desteklenen popüler OpenRouter modelleri
 OPENROUTER_MODELS: List[Dict[str, str]] = [
     {"id": "openrouter/auto", "name": "OpenRouter Auto (En Uygun Model — Önerilen)"},
     {"id": "google/gemini-2.0-flash-001", "name": "Google Gemini 2.0 Flash (Hızlı & Ekonomik)"},
@@ -43,7 +40,6 @@ OPENROUTER_MODELS: List[Dict[str, str]] = [
 ]
 
 
-# Aylık ve Yıllık Ücretli Abonelik Planları (FREE + BASIC, HIGH, PRO, ULTRA)
 SUBSCRIPTION_PLANS: Dict[str, Dict[str, Any]] = {
     "FREE": {
         "code": "FREE",
@@ -225,9 +221,9 @@ class Settings:
     DATABASE_URL: str = os.getenv("F4E_DATABASE_URL", f"sqlite:///{DB_PATH.as_posix()}")
     JWT_SECRET: str = os.getenv("F4E_JWT_SECRET", "f4e-local-dev-secret-key-change-in-prod-2026")
     JWT_ALGORITHM: str = "HS256"
-    JWT_EXPIRE_MINUTES: int = 60 * 24  # 24 saat
-    PRICE_CACHE_MINUTES: int = 15      # Kural K8: 15 dk fiyat önbelleği
-    DAILY_AI_LIMIT: int = 50           # Varsayılan günlük AI soru limiti
+    JWT_EXPIRE_MINUTES: int = 60 * 24
+    PRICE_CACHE_MINUTES: int = 15
+    DAILY_AI_LIMIT: int = 50
     OPENROUTER_API_KEY: str = os.getenv("OPENROUTER_API_KEY", "")
     OPENROUTER_MODEL: str = os.getenv("OPENROUTER_MODEL", "openrouter/auto")
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
@@ -238,7 +234,6 @@ settings = Settings()
 
 
 def update_env_settings(openrouter_api_key: str, openrouter_model: str) -> None:
-    """Ayarlar ekranından girilen OpenRouter anahtarını belleğe ve backend/.env dosyasına yazar."""
     key_clean = (openrouter_api_key or "").strip()
     model_clean = (openrouter_model or "openrouter/auto").strip()
     os.environ["OPENROUTER_API_KEY"] = key_clean

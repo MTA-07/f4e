@@ -1,4 +1,3 @@
-"""Ekran 11 - Abonelik Planları: Free, Basic, High, Pro, Ultra plan kartları ve simüle ödeme."""
 from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtWidgets import (QComboBox, QFrame, QGroupBox, QHBoxLayout, QInputDialog, QLabel,
                              QPushButton, QVBoxLayout, QWidget)
@@ -46,7 +45,6 @@ class AbonelikSayfasi(QWidget):
         bitis = d.get("expires_at")
         self.lbl_mevcut.setText(f"Aktif Plan: {mevcut['name_tr']}" + (f" (Bitiş: {bitis})" if bitis else ""))
 
-        # Önceki kartları temizle
         while self.kart_duzeni.count():
             item = self.kart_duzeni.takeAt(0)
             if item.widget():

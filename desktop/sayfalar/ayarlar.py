@@ -1,4 +1,3 @@
-"""Ekran 10 - Ayarlar: profil, şifre, OpenRouter API anahtarı, bütçe kategorileri ve örnek veri."""
 from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtWidgets import (QComboBox, QDoubleSpinBox, QFormLayout, QGridLayout, QGroupBox,
                              QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget)
@@ -36,7 +35,6 @@ class AyarlarSayfasi(QWidget):
         alt.addWidget(btn_sil)
         duzen.addLayout(alt)
 
-    # ---------------- Gruplar ----------------
     def _profil_grubu(self):
         grp = QGroupBox("Profil Bilgileri")
         form = QFormLayout(grp)
@@ -104,7 +102,6 @@ class AyarlarSayfasi(QWidget):
         v.addLayout(alt)
         return grp
 
-    # ---------------- Veri yükleme ----------------
     def yenile(self):
         arka_planda(lambda: (api.kullaniciyi_yenile(), api.get("/plans"), api.get("/budget")),
                     self._goster)
@@ -130,7 +127,6 @@ class AyarlarSayfasi(QWidget):
             for c in kategoriler
         ], [c["id"] for c in kategoriler])
 
-    # ---------------- Aksiyonlar ----------------
     def profil_kaydet(self):
         try:
             api.put("/settings/profile", {

@@ -1,4 +1,3 @@
-"""Ekran 7 - Varlık Detayı: fiyat grafiği, temel göstergeler, portföydeki durum, haberler, AI analizi."""
 from PyQt5.QtWidgets import (QComboBox, QDialog, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
                              QListWidget, QTextBrowser, QVBoxLayout)
 

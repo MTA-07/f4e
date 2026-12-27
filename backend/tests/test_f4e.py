@@ -1,7 +1,3 @@
-"""
-F4E Backend birim ve iş kuralı testleri (pytest).
-Ön Rapordaki K1–K7 iş kurallarını ve OOP sınıflarını doğrular.
-"""
 from datetime import date, timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -29,7 +25,6 @@ def _test_db():
 
 
 def test_pozisyon_agirlikli_ortalama_ve_kz():
-    """Kural K3 ve K4: Ağırlıklı ortalama maliyet ve gerçekleşmiş/gerçekleşmemiş K/Z hesabı."""
     poz = Pozisyon(
         asset_id=1,
         symbol="ASELS.IS",
@@ -51,7 +46,6 @@ def test_pozisyon_agirlikli_ortalama_ve_kz():
 
 
 def test_k1_satis_miktari_eldekini_asamaz():
-    """Kural K1: Satış miktarı eldeki miktarı aşamaz."""
     db = _test_db()
     auth = KimlikDogrulamaServisi(db)
     user, _ = auth.giris_yap("demo@f4e.app", "demo1234")
@@ -74,7 +68,6 @@ def test_k1_satis_miktari_eldekini_asamaz():
 
 
 def test_k2_gelecek_tarih_ve_negatif_fiyat_engeli():
-    """Kural K2: Miktar/fiyat > 0 olmalı ve gelecek tarihli işlem reddedilmeli."""
     db = _test_db()
     user, _ = KimlikDogrulamaServisi(db).giris_yap("demo@f4e.app", "demo1234")
     srv = PortfoyServisi(db)
@@ -96,7 +89,6 @@ def test_k2_gelecek_tarih_ve_negatif_fiyat_engeli():
 
 
 def test_k6_ve_k7_butce_uyarisi_ve_kategori_silme():
-    """Kural K6 (%80 ve %100 bütçe uyarıları) ve K7 (kayıtlı kategori silme koruması)."""
     db = _test_db()
     user, _ = KimlikDogrulamaServisi(db).giris_yap("demo@f4e.app", "demo1234")
     butce = ButceServisi(db)
@@ -113,13 +105,11 @@ def test_k6_ve_k7_butce_uyarisi_ve_kategori_silme():
 
 
 def test_abonelik_plani_graham_ai_kilidi_ve_aktivasyonu():
-    """Ücretsiz (FREE) planda Graham AI kilitli olmalı; ücretli plana (BASIC/HIGH/PRO/ULTRA) geçince açılmalı."""
     db = _test_db()
     user, _ = KimlikDogrulamaServisi(db).giris_yap("demo@f4e.app", "demo1234")
     asistan = WarrenAsistani(db)
     abonelik = AbonelikServisi(db)
 
-    # Başlangıçta FREE planda soru sormak engellenmeli
     abonelik.plana_abone_ol(user, "FREE")
     try:
         asistan.soru_sor(user, "Portföyüm nasıl?")
@@ -127,7 +117,6 @@ def test_abonelik_plani_graham_ai_kilidi_ve_aktivasyonu():
     except IsKuraliHatasi as exc:
         assert exc.code == "error.subscription_required"
 
-    # PRO plana abone olunca (500 soru/gün) Graham AI açılmalı
     abonelik.plana_abone_ol(user, "PRO", billing_cycle="MONTHLY")
     baslangic_kalan = asistan.gunluk_kalan_soru(user)
     assert baslangic_kalan >= 490

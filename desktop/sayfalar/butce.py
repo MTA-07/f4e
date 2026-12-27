@@ -1,4 +1,3 @@
-"""Ekran 5 - Gelir / Gider: aylık özet, kategori limitleri ve kayıt yönetimi."""
 from PyQt5.QtCore import QDate
 from PyQt5.QtWidgets import (QComboBox, QDateEdit, QDialog, QDialogButtonBox, QDoubleSpinBox,
                              QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QProgressBar,
@@ -11,7 +10,6 @@ from yardimcilar import (arka_planda, hata_goster, kart, onay_al, para, sayfa_ba
 
 
 class KayitPenceresi(QDialog):
-    """Gelir/gider kaydı ekleme ve düzenleme formu."""
 
     def __init__(self, kategoriler, kayit=None, parent=None):
         super().__init__(parent)
@@ -142,7 +140,6 @@ class ButceSayfasi(QWidget):
         self.lbl_oran.setText(f"%{d['savings_rate_pct']:.1f}")
         self.lbl_oran_alt.setText(f"Kalan bütçe: {para(d['remaining_budget'])}")
 
-        # Limit tablosu: son sütunda ilerleme çubuğu
         limitler = d.get("limits", [])
         tablo_doldur(self.tbl_limit, [[l["name"], para(l["spent"]), para(l["limit"]), ""] for l in limitler])
         for i, l in enumerate(limitler):

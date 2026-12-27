@@ -18,8 +18,8 @@ from PyQt5.QtWidgets import QApplication, QMessageBox
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKEND = os.path.join(KOK, "backend")
-sys.path.insert(0, BACKEND)                       # backend'deki "app" paketi için
-sys.path.insert(0, os.path.dirname(__file__))     # desktop modülleri için
+sys.path.insert(0, BACKEND)
+sys.path.insert(0, os.path.dirname(__file__))
 
 
 def port_acik_mi(port=8000):
@@ -31,7 +31,6 @@ def port_acik_mi(port=8000):
 
 
 def backend_baslat():
-    """Backend zaten çalışmıyorsa uvicorn'u ayrı bir iş parçacığında başlatır."""
     if port_acik_mi():
         return True
     import uvicorn
@@ -39,7 +38,7 @@ def backend_baslat():
 
     sunucu = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8000, log_level="warning"))
     threading.Thread(target=sunucu.run, daemon=True).start()
-    for _ in range(60):  # en fazla ~30 sn bekle
+    for _ in range(60):
         if port_acik_mi():
             return True
         time.sleep(0.5)

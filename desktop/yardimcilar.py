@@ -1,8 +1,3 @@
-"""
-Arayüzde ortak kullanılan yardımcılar:
-- arka_planda(): Yavaş API isteklerini (canlı fiyat, haber, AI) arayüzü dondurmadan çalıştırır.
-- Biçimlendirme fonksiyonları (para, yüzde) ve tablo doldurma yardımcıları.
-"""
 from PyQt5.QtCore import QObject, QRunnable, QThreadPool, Qt, pyqtSignal
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (QApplication, QFrame, QHeaderView, QLabel, QMessageBox,
@@ -25,14 +20,12 @@ SEKTOR_ADLARI = {
 ETKI_ADLARI = {"POSITIVE": "Olumlu", "NEUTRAL": "Nötr", "NEGATIVE": "Olumsuz"}
 
 
-# -------------------- Biçimlendirme --------------------
 def para(deger, birim="TRY"):
     simge = {"TRY": "₺", "USD": "$", "EUR": "€"}.get(birim, birim + " ")
     try:
         metin = f"{float(deger):,.2f}"
     except (TypeError, ValueError):
         return "-"
-    # Türkçe biçim: 1.234,56
     metin = metin.replace(",", "X").replace(".", ",").replace("X", ".")
     return f"{simge} {metin}"
 
@@ -58,7 +51,6 @@ def _sayisal_metin_mi(metin):
     return s[0] in ("₺", "$", "€", "%", "+", "-") or s[0].isdigit()
 
 
-# -------------------- Arka plan iş parçacığı --------------------
 class _Sinyaller(QObject):
     bitti = pyqtSignal(object)
     hata = pyqtSignal(str)
@@ -73,7 +65,7 @@ class _Gorev(QRunnable):
     def run(self):
         try:
             sonuc = self.fonksiyon()
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             self.sinyaller.hata.emit(str(exc))
             return
         self.sinyaller.bitti.emit(sonuc)
@@ -83,7 +75,6 @@ _aktif_gorevler = set()
 
 
 def arka_planda(fonksiyon, basarili, hata=None):
-    """fonksiyon()'u ayrı bir iş parçacığında çalıştırır, sonucu ana iş parçacığına iletir."""
     gorev = _Gorev(fonksiyon)
     _aktif_gorevler.add(gorev)
 
@@ -103,7 +94,6 @@ def arka_planda(fonksiyon, basarili, hata=None):
     QThreadPool.globalInstance().start(gorev)
 
 
-# -------------------- Mesaj kutuları --------------------
 def hata_goster(mesaj):
     QMessageBox.warning(QApplication.activeWindow(), "F4E - Uyarı", mesaj)
 
@@ -118,7 +108,6 @@ def onay_al(mesaj):
     return cevap == QMessageBox.Yes
 
 
-# -------------------- Widget yardımcıları --------------------
 def tablo_olustur(basliklar):
     t = QTableWidget(0, len(basliklar))
     t.setHorizontalHeaderLabels(basliklar)
@@ -135,8 +124,6 @@ def tablo_olustur(basliklar):
 
 
 def tablo_doldur(tablo, satirlar, veri_listesi=None):
-    """satirlar: her biri hücre listesi olan liste. Hücre (metin, renk) tuple'ı da olabilir.
-    veri_listesi verilirse her satırın ilk hücresine UserRole olarak eklenir (ör. kayıt id)."""
     tablo.setRowCount(0)
     for i, satir in enumerate(satirlar):
         tablo.insertRow(i)
@@ -162,7 +149,6 @@ def secili_veri(tablo):
 
 
 def kart(baslik):
-    """Ana panelde kullanılan özet kartı. (frame, değer etiketi, alt etiket) döner."""
     cerceve = QFrame()
     cerceve.setObjectName("kart")
     cerceve.setMinimumHeight(102)

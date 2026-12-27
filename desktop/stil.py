@@ -1,5 +1,3 @@
-"""Uygulamanin gorunumu (Qt Style Sheet - QSS)."""
-
 STIL = """
 * {
     font-family: 'Segoe UI';
@@ -16,7 +14,7 @@ QScrollArea {
     background: transparent;
 }
 
-/* Sol navigasyon menusu */
+
 #solPanel {
     background: #0f172a;
 }
@@ -84,7 +82,7 @@ QPushButton#cikisBtn:hover {
     border-color: #dc2626;
 }
 
-/* Sayfa basliklari */
+
 #sayfaBaslik {
     font-size: 17pt;
     font-weight: bold;
@@ -92,7 +90,7 @@ QPushButton#cikisBtn:hover {
     margin-bottom: 2px;
 }
 
-/* KPI Kartlari */
+
 #kart {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -113,7 +111,7 @@ QPushButton#cikisBtn:hover {
     font-size: 9pt;
 }
 
-/* Grup kutulari (kart gorunumlu) */
+
 QGroupBox {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -132,7 +130,7 @@ QGroupBox::title {
     color: #1e293b;
 }
 
-/* Butonlar */
+
 QPushButton {
     background: #ffffff;
     color: #0f172a;
@@ -184,7 +182,7 @@ QPushButton:disabled {
     border-color: #e2e8f0;
 }
 
-/* Giris ve secim alanlari */
+
 QLineEdit, QComboBox, QDoubleSpinBox, QDateEdit, QTextEdit, QPlainTextEdit {
     background: #ffffff;
     color: #0f172a;
@@ -208,7 +206,7 @@ QComboBox QAbstractItemView {
     outline: 0;
 }
 
-/* Tablolar */
+
 QTableWidget {
     background: #ffffff;
     color: #0f172a;
@@ -234,7 +232,7 @@ QHeaderView::section {
     font-size: 9pt;
 }
 
-/* Listeler ve metin alanlari */
+
 QListWidget {
     background: #ffffff;
     color: #0f172a;
@@ -258,7 +256,7 @@ QTextBrowser {
     padding: 10px;
 }
 
-/* Sekmeler */
+
 QTabWidget::pane {
     border: 1px solid #e2e8f0;
     border-radius: 8px;
@@ -282,7 +280,7 @@ QTabBar::tab:selected {
     border-bottom: 1px solid #ffffff;
 }
 
-/* Ilerleme cubugu */
+
 QProgressBar {
     border: 1px solid #e2e8f0;
     border-radius: 6px;
@@ -297,7 +295,7 @@ QProgressBar::chunk {
     border-radius: 5px;
 }
 
-/* Sade scrollbar tasarimi */
+
 QScrollBar:vertical {
     background: transparent;
     width: 8px;
@@ -335,7 +333,7 @@ QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
     width: 0px;
 }
 
-/* Uyari ve bilgi kutulari */
+
 #uyariKutusu {
     background: #fef3c7;
     border: 1px solid #fde68a;

@@ -1,4 +1,3 @@
-"""Ekran 1 - Giriş / Kayıt penceresi."""
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (QDialog, QFormLayout, QLabel, QLineEdit, QPushButton,
                              QTabWidget, QVBoxLayout, QWidget)

@@ -1,4 +1,3 @@
-"""Ekran 9 - Graham AI Finans Asistanı (sohbet)."""
 import html
 
 from PyQt5.QtCore import Qt
@@ -127,7 +126,7 @@ class SohbetSayfasi(QWidget):
             s = api.post("/chat/sessions")
             self.oturum_id = s["id"]
             self.yenile()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             hata_goster(str(e))
 
     def _soru_gonder(self, soru):

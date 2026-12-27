@@ -1,4 +1,3 @@
-"""Ekran 8 - Haberler: günlük canlı finans haberleri, özet, etki analizi ve Graham AI yorumu."""
 from PyQt5.QtCore import QUrl
 from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtWidgets import (QCheckBox, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,

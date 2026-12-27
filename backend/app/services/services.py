@@ -1,7 +1,3 @@
-"""
-F4E Servis Katmanı (İş Kuralları K1–K8 ve OOP Servis Sınıfları).
-Ön Rapor Bölüm 5 (İş Kuralları) ve Bölüm 8 (OOP Tasarım Planı) ile birebir uyumludur.
-"""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
@@ -51,7 +47,6 @@ from app.repositories.repositories import (
 
 
 class IsKuraliHatasi(ValueError):
-    """İş kuralı veya doğrulama ihlallerinde fırlatılan özel istisna sınıfı."""
     def __init__(self, code: str, message_tr: str, message_en: str = ""):
         super().__init__(message_tr)
         self.code = code
@@ -63,7 +58,6 @@ class IsKuraliHatasi(ValueError):
 
 
 class KimlikDogrulamaServisi:
-    """Kayıt, giriş, şifre özetleme (bcrypt) ve JWT oturum anahtarı üretim servisi."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -146,7 +140,6 @@ class KimlikDogrulamaServisi:
             base_currency=base_currency if base_currency in ("TRY", "USD") else "TRY",
         )
         user = self.user_repo.create(user)
-        # Varsayılan portföy ve temel kategorileri oluştur
         PortfoyRepository(self.db).create(
             Portfoy(user_id=user.id, name="Uzun Vade", description="Ana yatırım portföyü")
         )
@@ -207,10 +200,6 @@ class KimlikDogrulamaServisi:
 
 
 class AbonelikServisi:
-    """
-    Aylık ve yıllık ücretli abonelik planlarını (FREE, BASIC, HIGH, PRO, ULTRA) ve
-    OpenRouter API yapılandırmasını yöneten servis sınıfı.
-    """
 
     def __init__(self, db: Session):
         self.db = db
@@ -221,7 +210,6 @@ class AbonelikServisi:
         kod = (getattr(user, "subscription_plan", None) or "FREE").upper()
         if kod not in SUBSCRIPTION_PLANS:
             kod = "FREE"
-        # Süresi dolmuşsa FREE plana düşür
         exp = getattr(user, "subscription_expires_at", None)
         if kod != "FREE" and exp is not None and exp < datetime.utcnow():
             kod = "FREE"
@@ -327,7 +315,6 @@ class AbonelikServisi:
     ) -> Dict[str, Any]:
         key_clean = (api_key or "").strip()
         model_clean = (model or "openrouter/auto").strip()
-        # Eğer kullanıcı maskeli anahtarı değiştirmeden gönderdiyse mevcut anahtarı koru
         if "..." in key_clean and (user.openrouter_api_key or settings.OPENROUTER_API_KEY):
             key_clean = user.openrouter_api_key or settings.OPENROUTER_API_KEY
 
@@ -344,10 +331,6 @@ class AbonelikServisi:
 
 
 class PiyasaServisi:
-    """
-    Fiyat önbelleği (K8), döviz çevirisi (K5), yükselen/düşen listeleri ve
-    sektör performansını yöneten servis.
-    """
 
     def __init__(
         self,
@@ -366,7 +349,6 @@ class PiyasaServisi:
         return self.yf_provider
 
     def guncel_fiyat_al(self, asset: Varlik, force_refresh: bool = False) -> Tuple[float, float]:
-        """Kural K8: Fiyatı 15 dakikalık önbellekten getirir; süresi dolmuşsa sağlayıcıdan günceller."""
         simdi = datetime.utcnow()
         cache = asset.price_cache
         if (
@@ -402,7 +384,6 @@ class PiyasaServisi:
         return 34.21
 
     def kur_carpani(self, from_currency: str, to_currency: str) -> float:
-        """Kural K5: Varlık para biriminden kullanıcının ana para birimine dönüşüm çarpanı."""
         from_c = (from_currency or "TRY").upper()
         to_c = (to_currency or "TRY").upper()
         if from_c == to_c:
@@ -415,7 +396,6 @@ class PiyasaServisi:
         return 1.0
 
     def toplu_canli_fiyat_yenile(self, varliklar: List[Varlik]) -> None:
-        """Varlık listesinin fiyatlarını paralel (ThreadPool) olarak Yahoo Finance / CoinGecko'dan çeker."""
         hedefler = [v for v in varliklar if v.asset_type != "CASH"]
         if not hedefler:
             return
@@ -454,7 +434,6 @@ class PiyasaServisi:
         limit: int = 10,
         force_refresh: bool = False,
     ) -> Dict[str, Any]:
-        """Ekran 6 (Piyasalar): Endeks kartları, yükselenler, düşenler ve sektör performansı."""
         varliklar = self.asset_repo.search(exchange=exchange, sector=sector, query_text=search_text)
         if force_refresh:
             self.toplu_canli_fiyat_yenile(varliklar)
@@ -487,7 +466,6 @@ class PiyasaServisi:
             key=lambda x: x["change_pct"],
         )[:limit]
 
-        # Sektör performansı (seçili borsadaki tüm varlıkların sektör ortalaması)
         tum_borsa = self.asset_repo.search(exchange=exchange)
         sektor_toplam: Dict[str, List[float]] = {}
         for v in tum_borsa:
@@ -518,7 +496,6 @@ class PiyasaServisi:
             else (3020.40, 0.45)
         )
 
-        # Canlı BIST 100 ve BIST 30 endeks verileri
         bist100_q = self.yf_provider.fiyat_getir("XU100.IS") or (10845.32, 1.12)
         bist30_q = self.yf_provider.fiyat_getir("XU030.IS") or (11902.18, 1.34)
 
@@ -570,9 +547,6 @@ class PiyasaServisi:
 
 
 class PortfoyServisi:
-    """
-    Portföy ve işlem yönetimi, Pozisyon hesaplama ve K1–K5 iş kurallarını uygulayan servis.
-    """
 
     def __init__(self, db: Session, piyasa_servisi: Optional[PiyasaServisi] = None):
         self.db = db
@@ -614,10 +588,6 @@ class PortfoyServisi:
     def _islem_gecerliligini_dogrula(
         self, portfolio_id: int, asset_id: int, aday_islemler: List[Islem]
     ) -> None:
-        """
-        Kural K1: Kronolojik sırada hiçbir noktada eldeki miktar negatif olamaz.
-        Hem yeni satış eklerken hem de geçmiş bir alımı silerken/düzenlerken kullanılır.
-        """
         asset = self.asset_repo.get_by_id(asset_id)
         poz = Pozisyon(
             asset_id=asset.id,
@@ -666,7 +636,6 @@ class PortfoyServisi:
                 "Portföy bulunamadı.",
                 "Portfolio not found.",
             )
-        # Kural K2: Miktar ve birim fiyat > 0, komisyon >= 0, tarih gelecekte olamaz
         if quantity is None or quantity <= 0:
             raise IsKuraliHatasi(
                 "error.invalid_quantity",
@@ -717,7 +686,6 @@ class PortfoyServisi:
             tx_date=tx_date,
             note=(note or "").strip(),
         )
-        # Kural K1 kontrolü
         if tx_type_norm == "SELL":
             eldeki = self.eldeki_miktar(portfoy.id, asset.id)
             if quantity > eldeki + 1e-6:
@@ -817,10 +785,6 @@ class PortfoyServisi:
         tx_end: Optional[date] = None,
         tx_type: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """
-        Portföydeki tüm pozisyonları, toplam değeri, maliyeti, K/Z'yi,
-        varlık türü / sektör dağılımını ve filtrelenmiş işlem geçmişini hesaplar.
-        """
         portfoyler = self.kullanici_portfoyleri(user)
         secili = (
             next((p for p in portfoyler if p.id == portfolio_id), portfoyler[0])
@@ -867,7 +831,6 @@ class PortfoyServisi:
             else 0.0
         )
 
-        # Varlık türü ve sektör dağılımı
         tur_dagilimi: Dict[str, float] = {}
         sektor_dagilimi: Dict[str, float] = {}
         for p in pozisyonlar:
@@ -894,7 +857,6 @@ class PortfoyServisi:
             for k, v in sorted(sektor_dagilimi.items(), key=lambda x: x[1], reverse=True)
         ]
 
-        # Pozisyon filtreleme (arama, varlık türü, sektör, borsa)
         filtreli_poz = []
         for p in pozisyonlar:
             if search_text:
@@ -909,7 +871,6 @@ class PortfoyServisi:
                 continue
             filtreli_poz.append(p.to_dict(toplam_deger))
 
-        # İşlem geçmişi filtreleme
         islemler = self.tx_repo.list_by_portfolio(
             secili.id, start_date=tx_start, end_date=tx_end, tx_type=tx_type
         )
@@ -958,9 +919,6 @@ class PortfoyServisi:
 
 
 class ButceServisi:
-    """
-    Gelir/gider CRUD, kategori limitleri ve K6–K7 iş kurallarını yöneten servis.
-    """
 
     def __init__(self, db: Session):
         self.db = db
@@ -1013,10 +971,6 @@ class ButceServisi:
     def kategori_sil(
         self, user: Kullanici, category_id: int, target_category_id: Optional[int] = None
     ) -> None:
-        """
-        Kural K7: Kayıtları olan bir kategori silinirken kayıtların taşınacağı kategori seçtirilir.
-        Kayıtlar sahipsiz bırakılmaz.
-        """
         kat = self.cat_repo.get_for_user(category_id, user.id)
         if not kat:
             raise IsKuraliHatasi(
@@ -1127,10 +1081,6 @@ class ButceServisi:
         category_id: Optional[int] = None,
         search_text: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """
-        Ekran 5 (Gelir/Gider): Aylık toplam gelir, gider, net tasarruf, tasarruf oranı,
-        Kural K6 bütçe limiti uyarıları (%80 uyarı, %100 aşım) ve son 6 ay grafiği.
-        """
         bugun = date.today()
         ay_basi = start_date or date(bugun.year, bugun.month, 1)
         ay_sonu = end_date or bugun
@@ -1151,7 +1101,6 @@ class ButceServisi:
                     kategori_harcama.get(k.category_id, 0.0) + k.amount
                 )
 
-        # Kural K6: %80 uyarı, %100 kritik uyarı
         limit_durumlari = []
         uyarilar = []
         toplam_limit = 0.0
@@ -1200,7 +1149,6 @@ class ButceServisi:
             min(round(toplam_gider / toplam_limit * 100.0, 1), 100.0) if toplam_limit > 0 else 0.0
         )
 
-        # Gider dağılımı (pasta grafik)
         gider_dagilimi = [
             {
                 "category": kat.name,
@@ -1217,7 +1165,6 @@ class ButceServisi:
         ]
         gider_dagilimi.sort(key=lambda x: x["amount"], reverse=True)
 
-        # Filtrelenmiş kayıt listesi
         filtreli = self.entry_repo.filter_entries(
             user_id=user.id,
             start_date=start_date,
@@ -1239,7 +1186,6 @@ class ButceServisi:
             for e in filtreli
         ]
 
-        # Kategori listesi (Ayarlar ekranı için kayıt sayısıyla birlikte)
         tum_kayitlar = self.entry_repo.filter_entries(user_id=user.id)
         sayac: Dict[int, int] = {}
         for k in tum_kayitlar:
@@ -1255,7 +1201,6 @@ class ButceServisi:
             for c in kategoriler
         ]
 
-        # Son 6 ay gelir-gider serisi
         ay_adlari_tr = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
         son_6_ay = [
             {"month": "May", "income": 33000.0, "expense": 18200.0},
@@ -1287,10 +1232,6 @@ class ButceServisi:
 
 
 class HaberServisi:
-    """
-    Portföydeki varlıklara göre haber listeleme, canlı Google News RSS senkronizasyonu,
-    filtreleme ve Graham AI (OpenRouter) ile haber özetleme servisi.
-    """
 
     def __init__(self, db: Session):
         self.db = db
@@ -1298,7 +1239,6 @@ class HaberServisi:
         self.live_provider = CanliHaberSaglayici()
 
     def canli_haberleri_senkronize_et(self) -> int:
-        """Google News Finans/Ekonomi RSS akışlarından güncel haberleri çekip veritabanına ekler."""
         cekilenler = self.live_provider.guncel_haberleri_cek(max_per_feed=5)
         if not cekilenler:
             return 0
@@ -1338,7 +1278,6 @@ class HaberServisi:
     def haber_ai_analiz_uret(
         self, user: Kullanici, news_id: int, language: str = "tr"
     ) -> Dict[str, Any]:
-        """Seçili haberi OpenRouter / Graham AI ile yeniden özetler ve etkisini değerlendirir."""
         plan = AbonelikServisi.kullanici_plani(user)
         if not plan.get("ai_unlocked", False):
             raise IsKuraliHatasi(
@@ -1383,7 +1322,6 @@ class HaberServisi:
         language: str = "tr",
         refresh: bool = False,
     ) -> Dict[str, Any]:
-        # Eğer kullanıcı yenile dediyse veya henüz sadece 6 başlangıç haberi varsa canlı RSS'ten çek
         toplam_sayi = self.db.query(Haber).count()
         if refresh or toplam_sayi <= 6:
             self.canli_haberleri_senkronize_et()
@@ -1433,10 +1371,6 @@ class HaberServisi:
 
 
 class YapayZekaServisi:
-    """
-    Portföy yorumu, varlık analizi ve haber özeti üretimi, çok dilli istem hazırlama ve
-    AiYorumOnbellegi yönetimi. Abonelik planı kontrolü ve OpenRouter desteği içerir.
-    """
 
     def __init__(
         self,
@@ -1495,7 +1429,6 @@ class YapayZekaServisi:
                     "assistant_name": settings.ASSISTANT_NAME,
                 }
 
-        # Kodla hesaplanan gerçek metriklerden özet oluştur
         toplam = ozet["total_value"]
         kz_pct = ozet["unrealized_pl_pct"]
         pozlar = ozet["all_positions"]
@@ -1596,12 +1529,6 @@ class YapayZekaServisi:
 
 
 class WarrenAsistani:
-    """
-    Ön Rapor Bölüm 8 ve 9'da tanımlanan sohbet asistanı sınıfı (Graham AI).
-    Cevap üretmeden önce uygulamanın kendi servislerinden (Portföy, Piyasa, Bütçe, Haber)
-    araç çağrısı (function calling) ile gerçek verileri toplar; OpenRouter veya yerel motorla yanıtlar.
-    Ücretsiz (FREE) planda kilitlidir; Basic, High, Pro veya Ultra planlarında aktifleşir.
-    """
 
     def __init__(self, db: Session, ai_provider: Optional[YapayZekaSaglayici] = None):
         self.db = db
@@ -1637,10 +1564,6 @@ class WarrenAsistani:
         return max(limit - sorulan, 0)
 
     def _araclari_calistir(self, user: Kullanici, question: str) -> Tuple[List[str], str, str]:
-        """
-        Kullanıcı sorusuna göre ilgili uygulama içi araçları (tools) çalıştırır,
-        kullanılan veri etiketlerini ve hesaplanmış gerçek veriyi döndürür.
-        """
         q = question.lower()
         tools_used: List[str] = []
 
@@ -1690,7 +1613,6 @@ class WarrenAsistani:
             yerel_en = f"Recent headlines related to your portfolio: **{basliklar}**."
             return tools_used, yerel_tr, yerel_en
 
-        # Varsayılan: Portföy özeti ve sektör dağılımı analizi
         tools_used.extend(
             ["📊 Kullanılan veri: Portföy özeti", "🏷 Sektör dağılımı"]
         )
@@ -1796,7 +1718,6 @@ class WarrenAsistani:
         tools_used, yerel_tr, yerel_en = self._araclari_calistir(user, soru)
         yerel = yerel_en if language == "en" else yerel_tr
 
-        # Kullanıcının tam portföy ve bütçe özetini OpenRouter / LLM istemine ekle
         port_ozet = self.portfoy_servisi.portfoy_ozeti(user)
         butce_ozet = self.butce_servisi.butce_ozeti(user)
         poz_ozet = ", ".join(

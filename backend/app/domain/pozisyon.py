@@ -1,18 +1,9 @@
-"""
-Pozisyon Alan (Domain) Sınıfı.
-Ön Rapor Bölüm 5 (K1, K3, K4, K5) ve Bölüm 8'de tanımlanan OOP sınıfıdır.
-Pozisyonlar veritabanında ayrı bir tabloda tutulmaz; işlem kayıtlarından hesaplanır.
-"""
 from dataclasses import dataclass
 from typing import Iterable
 
 
 @dataclass
 class Pozisyon:
-    """
-    Bir varlığa ait alım/satım işlemlerinden eldeki miktar, ağırlıklı ortalama maliyet,
-    güncel değer, gerçekleşmiş ve gerçekleşmemiş kâr/zarar hesaplayan sınıf.
-    """
     asset_id: int
     symbol: str
     name: str
@@ -21,18 +12,13 @@ class Pozisyon:
     sector: str
     currency: str
     quantity: float = 0.0
-    avg_cost: float = 0.0          # Varlığın kendi para biriminde birim ortalama maliyet (komisyon dahil)
-    realized_pl: float = 0.0       # Gerçekleşmiş K/Z (varlığın para biriminde)
-    current_price: float = 0.0     # Güncel birim fiyat (varlığın para biriminde)
-    daily_change_pct: float = 0.0  # Günlük değişim yüzdesi
-    fx_rate_to_base: float = 1.0   # Varlık para biriminden kullanıcının ana para birimine kur (K5)
+    avg_cost: float = 0.0
+    realized_pl: float = 0.0
+    current_price: float = 0.0
+    daily_change_pct: float = 0.0
+    fx_rate_to_base: float = 1.0
 
     def islem_uygula(self, tx_type: str, qty: float, unit_price: float, commission: float = 0.0) -> None:
-        """
-        Tek bir alış veya satış işlemini pozisyona uygular (Kural K1 ve K4).
-        Alışta komisyon toplam maliyete eklenir ve ağırlıklı ortalama maliyet güncellenir.
-        Satışta gerçekleşmiş K/Z hesaplanır ve eldeki miktar düşülür.
-        """
         if tx_type == "BUY":
             yeni_toplam_maliyet = (self.quantity * self.avg_cost) + (qty * unit_price) + commission
             self.quantity = round(self.quantity + qty, 8)
@@ -59,7 +45,6 @@ class Pozisyon:
         daily_change_pct: float = 0.0,
         fx_rate_to_base: float = 1.0,
     ) -> "Pozisyon":
-        """Verilen varlık ve tarihsel işlem listesinden Pozisyon nesnesi inşa eder."""
         poz = cls(
             asset_id=asset.id,
             symbol=asset.symbol,
@@ -79,43 +64,35 @@ class Pozisyon:
 
     @property
     def total_cost_native(self) -> float:
-        """Varlığın kendi para biriminde eldeki pozisyonun toplam maliyeti."""
         return self.quantity * self.avg_cost
 
     @property
     def current_value_native(self) -> float:
-        """Varlığın kendi para biriminde güncel piyasa değeri."""
         return self.quantity * self.current_price
 
     @property
     def total_cost_base(self) -> float:
-        """Ana para biriminde (ör. TRY) toplam maliyet (K5)."""
         return self.total_cost_native * self.fx_rate_to_base
 
     @property
     def current_value_base(self) -> float:
-        """Ana para biriminde (ör. TRY) güncel değer (K5)."""
         return self.current_value_native * self.fx_rate_to_base
 
     @property
     def unrealized_pl_base(self) -> float:
-        """Ana para biriminde gerçekleşmemiş kâr/zarar."""
         return self.current_value_base - self.total_cost_base
 
     @property
     def unrealized_pl_pct(self) -> float:
-        """Gerçekleşmemiş kâr/zarar yüzdesi."""
         if self.total_cost_native <= 0:
             return 0.0
         return ((self.current_value_native - self.total_cost_native) / self.total_cost_native) * 100.0
 
     @property
     def realized_pl_base(self) -> float:
-        """Ana para biriminde gerçekleşmiş kâr/zarar."""
         return self.realized_pl * self.fx_rate_to_base
 
     def to_dict(self, portfolio_total_base: float = 0.0) -> dict:
-        """API yanıtları için sözlük temsili."""
         weight_pct = (
             (self.current_value_base / portfolio_total_base) * 100.0
             if portfolio_total_base > 0

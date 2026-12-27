@@ -1,4 +1,3 @@
-"""Ekran 2 - Ana Panel: portföy özeti, bütçe durumu, uyarılar ve Graham AI yorumu."""
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (QComboBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel,
@@ -31,7 +30,6 @@ class AnaPanelSayfasi(QWidget):
         duzen.setContentsMargins(24, 20, 24, 20)
         duzen.setSpacing(16)
 
-        # Başlık + portföy seçimi
         ust = QHBoxLayout()
         ust.setSpacing(10)
         ust.addWidget(sayfa_basligi("Ana Panel"))
@@ -48,7 +46,6 @@ class AnaPanelSayfasi(QWidget):
         ust.addWidget(btn)
         duzen.addLayout(ust)
 
-        # Özet KPI kartları
         kartlar = QHBoxLayout()
         kartlar.setSpacing(14)
         k1, self.lbl_deger, self.lbl_deger_alt = kart("Toplam Portföy Değeri")
@@ -59,12 +56,10 @@ class AnaPanelSayfasi(QWidget):
             kartlar.addWidget(k, 1)
         duzen.addLayout(kartlar)
 
-        # Ana 2x2 içerik ızgarası (sol 5 : sağ 7 oranlı)
         izgara = QGridLayout()
         izgara.setHorizontalSpacing(16)
         izgara.setVerticalSpacing(16)
 
-        # Varlık dağılımı
         grp_dagilim = QGroupBox("Varlık Dağılımı")
         g1 = QVBoxLayout(grp_dagilim)
         g1.setContentsMargins(10, 12, 10, 10)
@@ -72,7 +67,6 @@ class AnaPanelSayfasi(QWidget):
         self.tbl_dagilim.setMinimumHeight(210)
         g1.addWidget(self.tbl_dagilim)
 
-        # Değer grafiği
         grp_grafik = QGroupBox("Portföy Değeri (Son 4 Ay)")
         g2 = QVBoxLayout(grp_grafik)
         g2.setContentsMargins(10, 12, 10, 10)
@@ -80,7 +74,6 @@ class AnaPanelSayfasi(QWidget):
         self.grafik.setMinimumHeight(220)
         g2.addWidget(self.grafik)
 
-        # Uyarılar
         grp_uyari = QGroupBox("Uyarılar")
         g3 = QVBoxLayout(grp_uyari)
         g3.setContentsMargins(10, 12, 10, 10)
@@ -89,7 +82,6 @@ class AnaPanelSayfasi(QWidget):
         self.lst_uyari.setMinimumHeight(180)
         g3.addWidget(self.lst_uyari)
 
-        # Graham AI yorumu
         grp_ai = QGroupBox("Graham AI Portföy Yorumu")
         g4 = QVBoxLayout(grp_ai)
         g4.setContentsMargins(10, 12, 10, 10)

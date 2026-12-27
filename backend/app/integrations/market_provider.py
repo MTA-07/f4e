@@ -1,10 +1,3 @@
-"""
-Piyasa Veri Sağlayıcıları (Polimorfizm ve Adaptör Deseni).
-Ön Rapor Bölüm 8'deki PiyasaVeriSaglayici soyut sınıfı ve alt sınıfları
-(YFinanceSaglayici, CoinGeckoSaglayici).
-Yahoo Finance v8 Chart JSON API ve CoinGecko üzerinden gerçek zamanlı fiyat,
-endeks (BIST 100, BIST 30), döviz, Gram Altın ve gerçek geçmiş fiyat grafiği çeker.
-"""
 from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
@@ -12,7 +5,6 @@ import math
 import httpx
 
 
-# Yalnızca internet bağlantısı tamamen kesik olduğunda devreye giren yedek referans tablo
 FALLBACK_QUOTES: Dict[str, Tuple[float, float]] = {
     "THYAO.IS": (312.75, 2.64),
     "ASELS.IS": (58.30, 4.20),
@@ -64,7 +56,6 @@ TROY_OUNCE_GRAMS = 31.1034768
 
 
 def map_to_yahoo_symbol(symbol: str) -> str:
-    """Uygulama içi sembolü Yahoo Finance sembolüne dönüştürür."""
     sym = symbol.upper().strip()
     mapping = {
         "USDTRY": "USDTRY=X",
@@ -73,13 +64,12 @@ def map_to_yahoo_symbol(symbol: str) -> str:
         "ETH": "ETH-USD",
         "SOL": "SOL-USD",
         "AVAX": "AVAX-USD",
-        "GAU": "GC=F",  # Ons altın (USD); Gram altın için USDTRY ile çarpılıp 31.1035'e bölünür
+        "GAU": "GC=F",
     }
     return mapping.get(sym, sym)
 
 
 def fetch_yahoo_chart(yahoo_symbol: str, range_str: str = "5d", interval: str = "1d") -> Optional[Dict[str, Any]]:
-    """Yahoo Finance v8 chart API'sinden canlı fiyat ve mum verisini çeker."""
     urls = [
         f"https://query1.finance.yahoo.com/v8/finance/chart/{yahoo_symbol}?range={range_str}&interval={interval}",
         f"https://query2.finance.yahoo.com/v8/finance/chart/{yahoo_symbol}?range={range_str}&interval={interval}",
@@ -99,14 +89,12 @@ def fetch_yahoo_chart(yahoo_symbol: str, range_str: str = "5d", interval: str = 
 
 
 def parse_yahoo_quote(chart_result: Dict[str, Any]) -> Optional[Tuple[float, float]]:
-    """Yahoo chart sonucundan (guncel_fiyat, gunluk_degisim_yuzdesi) çıkarır."""
     if not chart_result:
         return None
     meta = chart_result.get("meta", {})
     price = meta.get("regularMarketPrice")
     prev = meta.get("chartPreviousClose") or meta.get("previousClose")
 
-    # Kapanış dizisinden son iki geçerli fiyatı kontrol et
     quotes = chart_result.get("indicators", {}).get("quote", [])
     closes = [c for c in (quotes[0].get("close", []) if quotes else []) if c is not None]
     if price is None and closes:
@@ -123,28 +111,23 @@ def parse_yahoo_quote(chart_result: Dict[str, Any]) -> Optional[Tuple[float, flo
 
 
 class PiyasaVeriSaglayici(ABC):
-    """Piyasa fiyat ve geçmiş verisi sağlayan soyut temel sınıf (Polimorfizm)."""
 
     @abstractmethod
     def fiyat_getir(self, symbol: str) -> Optional[Tuple[float, float]]:
-        """(son_fiyat, gunluk_degisim_yuzdesi) döndürür."""
         raise NotImplementedError
 
     @abstractmethod
     def fiyat_serisi_getir(self, symbol: str, period: str = "1M") -> List[Dict[str, Any]]:
-        """Grafik gösterimi için [{step, price}, ...] listesi döndürür."""
         raise NotImplementedError
 
 
 class YFinanceSaglayici(PiyasaVeriSaglayici):
-    """Yahoo Finance canlı JSON API üzerinden BIST, ABD borsaları, altın ve döviz fiyatlarını çeken sağlayıcı."""
 
     def fiyat_getir(self, symbol: str) -> Optional[Tuple[float, float]]:
         sym = symbol.upper().strip()
         if sym in ("TRY", "USD"):
             return (1.0, 0.0)
 
-        # Gram Altın (GAU) = (Ons Altın USD * USD/TRY) / 31.1034768
         if sym == "GAU":
             ons_res = fetch_yahoo_chart("GC=F", range_str="5d", interval="1d")
             usd_res = fetch_yahoo_chart("USDTRY=X", range_str="5d", interval="1d")
@@ -182,7 +165,6 @@ class YFinanceSaglayici(PiyasaVeriSaglayici):
             quotes = chart_res.get("indicators", {}).get("quote", [])
             closes = quotes[0].get("close", []) if quotes else []
 
-            # Gram altın için USDTRY çarpanı
             multiplier = 1.0
             if sym == "GAU":
                 usd_q = self.fiyat_getir("USDTRY")
@@ -202,7 +184,6 @@ class YFinanceSaglayici(PiyasaVeriSaglayici):
             if len(series) >= 2:
                 return series
 
-        # Yedek seri (yalnızca çevrimdışı durumda)
         base_price, change_pct = FALLBACK_QUOTES.get(sym, (100.0, 1.0))
         count = 15
         fallback_series = []
@@ -217,7 +198,6 @@ class YFinanceSaglayici(PiyasaVeriSaglayici):
 
 
 class CoinGeckoSaglayici(PiyasaVeriSaglayici):
-    """CoinGecko ve Yahoo Finance üzerinden canlı kripto para fiyatlarını çeken sağlayıcı."""
 
     COIN_IDS = {
         "BTC": "bitcoin",
@@ -228,14 +208,12 @@ class CoinGeckoSaglayici(PiyasaVeriSaglayici):
 
     def fiyat_getir(self, symbol: str) -> Optional[Tuple[float, float]]:
         sym = symbol.upper().strip()
-        # Önce hızlı Yahoo Finance kripto çiftini (BTC-USD vb.) dene
         yf_sym = map_to_yahoo_symbol(sym)
         chart_res = fetch_yahoo_chart(yf_sym, range_str="5d", interval="1d")
         parsed = parse_yahoo_quote(chart_res) if chart_res else None
         if parsed:
             return parsed
 
-        # İkinci kaynak: CoinGecko API
         coin_id = self.COIN_IDS.get(sym)
         if coin_id:
             try:

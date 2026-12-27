@@ -1,7 +1,3 @@
-"""
-F4E Veritabanı Modelleri (ORM Sınıfları).
-Ön Rapordaki (Bölüm 7 ve Bölüm 8) varlık ve sınıf isimleriyle birebir uyumludur.
-"""
 from datetime import date, datetime
 from sqlalchemy import (
     Column,
@@ -18,7 +14,6 @@ from sqlalchemy.orm import relationship
 
 from app.core.database import Base
 
-# Haber ve Varlık arasındaki N-N (Çoka-Çok) ilişki ara tablosu
 haber_varlik_tablosu = Table(
     "news_assets",
     Base.metadata,
@@ -28,17 +23,16 @@ haber_varlik_tablosu = Table(
 
 
 class Kullanici(Base):
-    """Kullanıcı bilgilerini temsil eden ORM sınıfı."""
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
     full_name = Column(String(120), nullable=False)
     email = Column(String(160), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
-    preferred_language = Column(String(5), default="tr", nullable=False)  # 'tr' veya 'en'
-    base_currency = Column(String(5), default="TRY", nullable=False)      # 'TRY' veya 'USD'
-    subscription_plan = Column(String(20), default="FREE", nullable=False)  # FREE, BASIC, HIGH, PRO, ULTRA
-    billing_cycle = Column(String(16), default="MONTHLY", nullable=False)   # MONTHLY veya YEARLY
+    preferred_language = Column(String(5), default="tr", nullable=False)
+    base_currency = Column(String(5), default="TRY", nullable=False)
+    subscription_plan = Column(String(20), default="FREE", nullable=False)
+    billing_cycle = Column(String(16), default="MONTHLY", nullable=False)
     subscription_expires_at = Column(DateTime, nullable=True)
     openrouter_api_key = Column(String(255), default="", nullable=False)
     openrouter_model = Column(String(120), default="openrouter/auto", nullable=False)
@@ -52,13 +46,12 @@ class Kullanici(Base):
 
 
 class AbonelikKaydi(Base):
-    """Kullanıcının satın aldığı aylık/yıllık abonelik planı geçmişini temsil eden ORM sınıfı."""
     __tablename__ = "subscriptions"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    plan_code = Column(String(20), nullable=False)       # BASIC, HIGH, PRO, ULTRA
-    billing_cycle = Column(String(16), nullable=False)   # MONTHLY veya YEARLY
+    plan_code = Column(String(20), nullable=False)
+    billing_cycle = Column(String(16), nullable=False)
     amount_paid = Column(Float, default=0.0, nullable=False)
     card_last4 = Column(String(8), default="4242", nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -67,7 +60,6 @@ class AbonelikKaydi(Base):
 
 
 class Portfoy(Base):
-    """Kullanıcının yatırım portföyünü temsil eden ORM sınıfı."""
     __tablename__ = "portfolios"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -81,14 +73,13 @@ class Portfoy(Base):
 
 
 class Varlik(Base):
-    """Finansal varlığı (hisse, kripto, emtia, döviz) temsil eden ORM sınıfı."""
     __tablename__ = "assets"
 
     id = Column(Integer, primary_key=True, index=True)
     symbol = Column(String(32), unique=True, nullable=False, index=True)
     name = Column(String(140), nullable=False)
-    asset_type = Column(String(32), nullable=False)  # BIST_STOCK, US_STOCK, CRYPTO, COMMODITY, CASH
-    exchange = Column(String(32), nullable=False)    # BIST, NASDAQ, NYSE, CRYPTO, FOREX
+    asset_type = Column(String(32), nullable=False)
+    exchange = Column(String(32), nullable=False)
     currency = Column(String(8), nullable=False, default="TRY")
     sector = Column(String(64), nullable=False, default="general")
     pe_ratio = Column(Float, nullable=True)
@@ -104,13 +95,12 @@ class Varlik(Base):
 
 
 class Islem(Base):
-    """Alış veya satış işlemini temsil eden ORM sınıfı (K3: Pozisyonların tek doğruluk kaynağı)."""
     __tablename__ = "transactions"
 
     id = Column(Integer, primary_key=True, index=True)
     portfolio_id = Column(Integer, ForeignKey("portfolios.id", ondelete="CASCADE"), nullable=False, index=True)
     asset_id = Column(Integer, ForeignKey("assets.id", ondelete="RESTRICT"), nullable=False, index=True)
-    tx_type = Column(String(10), nullable=False)  # 'BUY' (Alış) veya 'SELL' (Satış)
+    tx_type = Column(String(10), nullable=False)
     quantity = Column(Float, nullable=False)
     unit_price = Column(Float, nullable=False)
     commission = Column(Float, default=0.0, nullable=False)
@@ -122,13 +112,12 @@ class Islem(Base):
 
 
 class Kategori(Base):
-    """Gelir ve gider kategorilerini ve aylık bütçe limitlerini temsil eden ORM sınıfı."""
     __tablename__ = "categories"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     name = Column(String(80), nullable=False)
-    kind = Column(String(16), nullable=False)  # 'INCOME' (Gelir) veya 'EXPENSE' (Gider)
+    kind = Column(String(16), nullable=False)
     monthly_limit = Column(Float, default=0.0, nullable=False)
 
     user = relationship("Kullanici", back_populates="categories")
@@ -136,13 +125,12 @@ class Kategori(Base):
 
 
 class GelirGiderKaydi(Base):
-    """Gelir veya gider kaydını temsil eden ORM sınıfı."""
     __tablename__ = "budget_entries"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     category_id = Column(Integer, ForeignKey("categories.id", ondelete="RESTRICT"), nullable=False, index=True)
-    kind = Column(String(16), nullable=False)  # 'INCOME' veya 'EXPENSE'
+    kind = Column(String(16), nullable=False)
     amount = Column(Float, nullable=False)
     entry_date = Column(Date, default=date.today, nullable=False)
     description = Column(String(255), default="")
@@ -152,7 +140,6 @@ class GelirGiderKaydi(Base):
 
 
 class FiyatOnbellegi(Base):
-    """Varlıkların güncel fiyat ve günlük değişim önbelleği (Kural K8)."""
     __tablename__ = "price_cache"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -165,7 +152,6 @@ class FiyatOnbellegi(Base):
 
 
 class Haber(Base):
-    """Finansal haber makalesini temsil eden ORM sınıfı."""
     __tablename__ = "news_articles"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -176,27 +162,25 @@ class Haber(Base):
     language = Column(String(8), default="tr", nullable=False)
     summary_tr = Column(Text, default="")
     summary_en = Column(Text, default="")
-    impact = Column(String(16), default="POSITIVE")  # POSITIVE, NEUTRAL, NEGATIVE
+    impact = Column(String(16), default="POSITIVE")
 
     assets = relationship("Varlik", secondary=haber_varlik_tablosu, back_populates="news_articles")
 
 
 class AiYorumOnbellegi(Base):
-    """Yapay zekâ tarafından üretilen portföy yorumu ve haber özetlerinin önbelleği."""
     __tablename__ = "ai_insights"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True)
     portfolio_id = Column(Integer, ForeignKey("portfolios.id", ondelete="CASCADE"), nullable=True)
     news_id = Column(Integer, ForeignKey("news_articles.id", ondelete="CASCADE"), nullable=True)
-    kind = Column(String(32), nullable=False)  # 'PORTFOLIO_INSIGHT' veya 'NEWS_SUMMARY'
+    kind = Column(String(32), nullable=False)
     language = Column(String(8), default="tr", nullable=False)
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
 class SohbetOturumu(Base):
-    """Kullanıcının finans asistanı ile yaptığı sohbet oturumu."""
     __tablename__ = "chat_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -209,14 +193,13 @@ class SohbetOturumu(Base):
 
 
 class SohbetMesaji(Base):
-    """Sohbet oturumu içindeki tekil mesajı temsil eden ORM sınıfı."""
     __tablename__ = "chat_messages"
 
     id = Column(Integer, primary_key=True, index=True)
     session_id = Column(Integer, ForeignKey("chat_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
-    role = Column(String(16), nullable=False)  # 'user' veya 'assistant'
+    role = Column(String(16), nullable=False)
     content = Column(Text, nullable=False)
-    tools_used = Column(String(255), default="")  # Kullanılan araçların virgülle ayrılmış listesi
+    tools_used = Column(String(255), default="")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     session = relationship("SohbetOturumu", back_populates="messages")

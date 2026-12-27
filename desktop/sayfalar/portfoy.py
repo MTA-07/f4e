@@ -1,4 +1,3 @@
-"""Ekran 3 & 4 - Portföyüm: pozisyonlar, işlem geçmişi, işlem ekleme/düzenleme/silme."""
 from PyQt5.QtCore import QDate
 from PyQt5.QtWidgets import (QComboBox, QDateEdit, QDialog, QDialogButtonBox, QDoubleSpinBox,
                              QFormLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel,
@@ -10,7 +9,6 @@ from yardimcilar import (SEKTOR_ADLARI, TUR_ADLARI, arka_planda, hata_goster, ka
 
 
 class IslemPenceresi(QDialog):
-    """Ekran 4 - Yeni işlem ekleme / mevcut işlemi düzenleme formu."""
 
     def __init__(self, katalog, islem=None, parent=None):
         super().__init__(parent)
@@ -45,7 +43,7 @@ class IslemPenceresi(QDialog):
         butonlar.rejected.connect(self.reject)
         form.addRow(butonlar)
 
-        if islem:  # düzenleme modu
+        if islem:
             self.cmb_sembol.setCurrentIndex(self.cmb_sembol.findData(islem["symbol"]))
             self.cmb_sembol.setEnabled(False)
             self.cmb_tur.setCurrentIndex(self.cmb_tur.findData(islem["tx_type"]))
@@ -136,7 +134,6 @@ class PortfoySayfasi(QWidget):
         g2.addWidget(self.tbl_islem)
         duzen.addWidget(grp_islem, 2)
 
-    # ---------------- Veri yükleme ----------------
     def _portfoy_secildi(self):
         self.portfoy_id = self.cmb_portfoy.currentData()
         self.yenile()
@@ -180,7 +177,6 @@ class PortfoySayfasi(QWidget):
             for t in islemler
         ], [t["id"] for t in islemler])
 
-    # ---------------- İşlemler ----------------
     def portfoy_olustur(self):
         ad, ok = QInputDialog.getText(self, "Yeni Portföy", "Portföy adı:")
         if ok and ad.strip():

@@ -1,25 +1,17 @@
-"""
-F4E Masaüstü İstemcisi - REST API bağlantı sınıfı.
-
-PyQt5 arayüzü, verileri doğrudan veritabanından değil, Python FastAPI
-backend'inin REST uç noktalarından (http://127.0.0.1:8000/api/v1) alır.
-Böylece katmanlı mimari (Arayüz -> API -> Servis -> Repository -> DB) korunur.
-"""
 import requests
 
 BASE_URL = "http://127.0.0.1:8000/api/v1"
 
 
 class ApiHatasi(Exception):
-    """Backend'den dönen iş kuralı / bağlantı hatalarını temsil eder."""
+    pass
 
 
 class ApiIstemcisi:
     def __init__(self):
         self.token = None
-        self.kullanici = None  # giriş yapan kullanıcının bilgileri (dict)
+        self.kullanici = None
 
-    # -------------------- Genel istek metodu --------------------
     def _istek(self, method, path, params=None, json=None, timeout=60):
         headers = {"Accept-Language": "tr"}
         if self.token:
@@ -35,7 +27,7 @@ class ApiIstemcisi:
                 detay = r.json().get("detail")
                 if isinstance(detay, dict):
                     mesaj = detay.get("message", str(detay))
-                elif isinstance(detay, list):  # Pydantic doğrulama hatası
+                elif isinstance(detay, list):
                     mesaj = "Lütfen form alanlarını kontrol edin."
                 else:
                     mesaj = str(detay)
@@ -58,7 +50,6 @@ class ApiIstemcisi:
         params = {k: v for k, v in params.items() if v not in (None, "")}
         return self._istek("DELETE", path, params=params or None)
 
-    # -------------------- Kimlik doğrulama --------------------
     def giris_yap(self, email, sifre):
         d = self.post("/auth/login", {"email": email, "password": sifre})
         self.token, self.kullanici = d["token"], d["user"]
@@ -80,5 +71,4 @@ class ApiIstemcisi:
         self.token, self.kullanici = None, None
 
 
-# Uygulama genelinde tek bir istemci nesnesi kullanılır
 api = ApiIstemcisi()

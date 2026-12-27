@@ -1,9 +1,3 @@
-"""
-TemelRepository Sınıfı.
-Ön Rapor Bölüm 8'de tanımlanan, tüm varlıklar için ortak CRUD (ekleme, getirme,
-güncelleme, silme ve listeleme) metotlarını içeren jenerik temel sınıftır.
-Alt repository sınıfları bu sınıftan kalıtım alır.
-"""
 from typing import Generic, List, Optional, Type, TypeVar
 from sqlalchemy.orm import Session
 
@@ -11,7 +5,6 @@ T = TypeVar("T")
 
 
 class TemelRepository(Generic[T]):
-    """Veritabanı CRUD işlemlerini kapsülleyen temel sınıf."""
 
     def __init__(self, db: Session, model: Type[T]):
         self.db = db

@@ -1,15 +1,9 @@
-"""
-Grafik widget'ları (ek kütüphane gerektirmez, QPainter ile çizilir).
-- CizgiGrafik: Varlık fiyat geçmişi
-- CubukGrafik: Portföy değeri / aylık gelir-gider
-"""
 from PyQt5.QtCore import QPointF, QRectF, Qt
 from PyQt5.QtGui import QBrush, QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen
 from PyQt5.QtWidgets import QWidget
 
 
 def _kisa_sayi(deger):
-    """Eksen ve çubuk üstü etiketleri için okunaklı kısa sayı biçimi."""
     v = float(deger)
     if abs(v) >= 1_000_000:
         return f"{v / 1_000_000:.1f}M"
@@ -102,7 +96,6 @@ class CizgiGrafik(QWidget):
 
 
 class CubukGrafik(QWidget):
-    """Bir veya iki seri destekler (ör. portföy değeri veya aylık gelir-gider)."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -110,7 +103,6 @@ class CubukGrafik(QWidget):
         self.setMinimumHeight(220)
 
     def veri_ayarla(self, etiketler, seriler):
-        """seriler: [(ad, renk, [değerler]), ...]"""
         self.etiketler, self.seriler = list(etiketler), seriler
         self.update()
 
@@ -177,7 +169,6 @@ class CubukGrafik(QWidget):
                 p.drawText(QRectF(sol + grup_genislik * i - 4, ust + h + 6, grup_genislik + 8, 18),
                            Qt.AlignCenter, str(etiket))
 
-        # Dinamik aralıklı üst lejant
         x = sol
         lejant_font = QFont("Segoe UI", 8)
         p.setFont(lejant_font)

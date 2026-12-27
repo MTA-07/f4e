@@ -1,8 +1,3 @@
-"""
-Sentetik Örnek Veri Yükleme Servisi (OrnekVeriServisi).
-Ön Rapordaki ekran taslaklarında yer alan örnek varlık kataloğunu, haberleri,
-demo kullanıcısını (demo@f4e.app / demo1234), işlemleri ve gelir/gider kayıtlarını oluşturur.
-"""
 from datetime import date, datetime, timedelta
 from sqlalchemy.orm import Session
 
@@ -22,7 +17,6 @@ from app.services.services import KimlikDogrulamaServisi
 
 
 CATALOG_ASSETS = [
-    # (symbol, name, asset_type, exchange, currency, sector, price, chg, pe, pb, mcap, r52w, vol, div)
     ("THYAO.IS", "Türk Hava Yolları", "BIST_STOCK", "BIST", "TRY", "transport", 312.75, 2.64, 4.8, 0.9, "₺ 431,6 Mr", "₺ 218,50 – ₺ 334,00", "₺ 8,4 Mr", 0.0),
     ("ASELS.IS", "Aselsan Elektronik Sanayi", "BIST_STOCK", "BIST", "TRY", "defense", 58.30, 4.20, 22.4, 3.1, "₺ 265,8 Mr", "₺ 38,20 – ₺ 64,90", "₺ 4,2 Mr", 0.6),
     ("SASA.IS", "Sasa Polyester", "BIST_STOCK", "BIST", "TRY", "chemicals", 42.18, 3.85, 18.2, 2.7, "₺ 224,1 Mr", "₺ 34,10 – ₺ 56,80", "₺ 3,1 Mr", 0.0),
@@ -52,7 +46,6 @@ CATALOG_ASSETS = [
 
 
 class OrnekVeriServisi:
-    """Katalog, haber ve demo kullanıcı örnek verilerini yükleyen servis."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -206,7 +199,6 @@ class OrnekVeriServisi:
         self.db.commit()
 
     def kullanici_icin_ornek_veri_yukle(self, user: Kullanici) -> None:
-        """Kullanıcının portföyüne ve bütçesine rapordaki örnek işlemleri yükler."""
         portfoyler = self.db.query(Portfoy).filter(Portfoy.user_id == user.id).all()
         if not portfoyler:
             ana = Portfoy(user_id=user.id, name="Uzun Vade", description="Ana yatırım portföyü")
@@ -221,7 +213,6 @@ class OrnekVeriServisi:
             self.db.add(trade)
             self.db.commit()
 
-        # Mevcut işlemleri temizleyip temiz örnek seti yükle
         self.db.query(Islem).filter(Islem.portfolio_id == ana.id).delete()
         varlik_map = {v.symbol: v for v in self.db.query(Varlik).all()}
         bugun = date.today()
@@ -252,7 +243,6 @@ class OrnekVeriServisi:
                     )
                 )
 
-        # Gelir-gider kayıtları
         self.db.query(GelirGiderKaydi).filter(GelirGiderKaydi.user_id == user.id).delete()
         kat_map = {
             k.name: k
@@ -283,7 +273,6 @@ class OrnekVeriServisi:
                     )
                 )
 
-        # Örnek sohbet oturumu
         if self.db.query(SohbetOturumu).filter(SohbetOturumu.user_id == user.id).count() == 0:
             oturum = SohbetOturumu(user_id=user.id, title="Portföy ve bütçe değerlendirmesi")
             self.db.add(oturum)

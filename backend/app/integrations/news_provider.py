@@ -1,8 +1,3 @@
-"""
-Canlı Finans ve Borsa Haber Sağlayıcısı (CanliHaberSaglayici).
-Google News Finans/Ekonomi RSS ve Yahoo Finance RSS akışlarından
-güncel Türkiye (BIST, Altın, Döviz) ve Küresel (ABD Borsaları, Kripto) haberlerini çeker.
-"""
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Dict, List, Tuple
@@ -19,7 +14,6 @@ HTTP_HEADERS = {
     "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
 }
 
-# Haber başlığından otomatik varlık sembolü eşleştirme anahtar kelimeleri
 SYMBOL_KEYWORDS: Dict[str, List[str]] = {
     "THYAO.IS": ["thyao", "türk hava yolları", "turk hava yollari", "thy ", "havacılık"],
     "ASELS.IS": ["asels", "aselsan", "savunma sanayi"],
@@ -106,7 +100,6 @@ def build_auto_summary(title: str, source: str, symbols: List[str], impact: str)
 
 
 class CanliHaberSaglayici:
-    """Google News RSS üzerinden güncel ekonomi, BIST, altın, döviz ve kripto haberlerini çeker."""
 
     FEEDS = [
         (
@@ -161,7 +154,6 @@ class CanliHaberSaglayici:
                             else ("Finans Gündemi" if lang == "tr" else "Market Wire")
                         )
 
-                        # Google News başlıklarındaki " - Kaynak Adı" sonekini temizle
                         clean_title = raw_title
                         if " - " in raw_title:
                             parts = raw_title.rsplit(" - ", 1)

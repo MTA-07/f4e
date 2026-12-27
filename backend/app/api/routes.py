@@ -1,7 +1,3 @@
-"""
-F4E REST API Uç Noktaları (FastAPI Router).
-Java Web arayüzü (ve ileride mobil uygulama) bu uç noktaları çağırır.
-"""
 from datetime import date
 from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -27,7 +23,6 @@ from app.services.services import (
 router = APIRouter(prefix="/api/v1")
 
 
-# -------------------- İstek Şemaları (Pydantic) --------------------
 class LoginRequest(BaseModel):
     email: str
     password: str
@@ -122,7 +117,6 @@ def _serialize_user(user: Kullanici) -> dict:
     }
 
 
-# -------------------- Yardımcı Kimlik Doğrulama --------------------
 def _get_lang(accept_language: Optional[str] = Header(default="tr")) -> str:
     if accept_language and accept_language.lower().startswith("en"):
         return "en"
@@ -149,7 +143,6 @@ def _raise_rule_error(exc: IsKuraliHatasi, lang: str = "tr"):
     )
 
 
-# -------------------- 1. Kimlik Doğrulama (Ekran 1) --------------------
 @router.post("/auth/login")
 def login(req: LoginRequest, db: Session = Depends(get_db), lang: str = Depends(_get_lang)):
     try:
@@ -188,7 +181,6 @@ def me(user: Kullanici = Depends(get_current_user)):
     return _serialize_user(user)
 
 
-# -------------------- 2. Ana Panel (Ekran 2) --------------------
 @router.get("/dashboard")
 def dashboard(
     portfolio_id: Optional[int] = None,
@@ -207,7 +199,6 @@ def dashboard(
         user, portfolio_id=port_ozet["portfolio"]["id"], language=lang, force=refresh_ai
     )
 
-    # Ana panel uyarıları (bütçe + piyasa + yoğunlaşma)
     uyarilar = list(butce_ozet["alerts"])
     for p in port_ozet["all_positions"]:
         if abs(p["daily_change_pct"]) >= 3.0:
@@ -231,7 +222,6 @@ def dashboard(
                 }
             )
 
-    # Portföy değer grafiği serisi
     baz = max(port_ozet["total_value"], 10000.0)
     deger_serisi = [
         {"label": "Tem", "value": round(baz * 0.86, 0)},
@@ -253,7 +243,6 @@ def dashboard(
     }
 
 
-# -------------------- 3 & 4. Portföyüm ve İşlemler (Ekran 3 & 4) --------------------
 @router.get("/portfolios")
 def get_portfolio_view(
     portfolio_id: Optional[int] = None,
@@ -399,7 +388,6 @@ def delete_transaction(
         _raise_rule_error(exc, lang)
 
 
-# -------------------- 5. Gelir / Gider (Ekran 5) --------------------
 @router.get("/budget")
 def get_budget(
     start_date: Optional[date] = None,
@@ -478,7 +466,6 @@ def delete_budget_entry(
         _raise_rule_error(exc, lang)
 
 
-# -------------------- 6 & 7. Piyasalar ve Varlık Detayı (Ekran 6 & 7) --------------------
 @router.get("/markets")
 def get_markets(
     exchange: str = "BIST",
@@ -504,7 +491,6 @@ def get_asset_detail(
     try:
         piyasa = PiyasaServisi(db)
         detay = piyasa.varlik_detayi(symbol, period=period)
-        # Kullanıcının portföylerindeki bu varlığa ait pozisyonlar
         port_srv = PortfoyServisi(db, piyasa_servisi=piyasa)
         portfoylerdeki_durum = []
         for p in port_srv.kullanici_portfoyleri(user):
@@ -531,7 +517,6 @@ def get_asset_detail(
         _raise_rule_error(exc, lang)
 
 
-# -------------------- 8. Haberler (Ekran 8) --------------------
 @router.get("/news")
 def get_news(
     symbol: Optional[str] = None,
@@ -570,7 +555,6 @@ def analyze_news_article(
         _raise_rule_error(exc, lang)
 
 
-# -------------------- 9. Finans Asistanı / Warren-Graham AI (Ekran 9) --------------------
 @router.get("/chat")
 def get_chat(
     session_id: Optional[int] = None,
@@ -604,7 +588,6 @@ def ask_chat(
         _raise_rule_error(exc, lang)
 
 
-# -------------------- 10. Ayarlar ve Kategori Yönetimi (Ekran 10) --------------------
 @router.put("/settings/profile")
 def update_profile(
     req: ProfileUpdateRequest,
