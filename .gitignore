@@ -8,10 +8,6 @@ venv/
 *.db-journal
 .env
 backend/.env
-
-# Java / Maven
-web/target/
-web/.mvn/apache-maven-*/
 *.log
 
 # OS / IDE
@@ -19,3 +15,6 @@ web/.mvn/apache-maven-*/
 Thumbs.db
 .idea/
 .vscode/
+
+# Kisisel sunum calisma PDF'i
+F4E_PyQt_Sunum_ve_Tam_Kod_Rehberi.pdf

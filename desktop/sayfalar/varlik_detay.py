@@ -60,7 +60,7 @@ class VarlikDetayPenceresi(QDialog):
         self.lst_haber = QListWidget()
         QVBoxLayout(grp_haber).addWidget(self.lst_haber)
 
-        grp_ai = QGroupBox("🤖 Graham AI Analizi")
+        grp_ai = QGroupBox("Graham AI Analizi")
         self.txt_ai = QTextBrowser()
         QVBoxLayout(grp_ai).addWidget(self.txt_ai)
 
@@ -103,7 +103,7 @@ class VarlikDetayPenceresi(QDialog):
 
         ai = d.get("ai_analysis") or {}
         if ai.get("locked"):
-            self.txt_ai.setHtml("🔒 <b>Varlık analizi mevcut planınızda kilitli.</b><br>"
+            self.txt_ai.setHtml("<b>Varlık analizi mevcut planınızda kilitli.</b><br>"
                                 "Pro veya Ultra plana geçerek bu özelliği açabilirsiniz.")
         else:
             self.txt_ai.setHtml((ai.get("content") or "").replace("\n", "<br>"))

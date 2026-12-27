@@ -2,8 +2,8 @@
 Ana pencere: Solda menü, sağda seçilen ekran (QStackedWidget).
 Her sayfa sınıfının bir yenile() metodu vardır; sayfa açıldığında çağrılır.
 """
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtWidgets import (QHBoxLayout, QLabel, QListWidget, QMainWindow, QPushButton,
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import (QFrame, QHBoxLayout, QLabel, QListWidget, QMainWindow, QPushButton,
                              QStackedWidget, QVBoxLayout, QWidget)
 
 from api_client import api
@@ -24,6 +24,7 @@ class AnaPencere(QMainWindow):
         super().__init__()
         self.setWindowTitle("F4E - Kişisel Finans ve Yatırım Takibi")
         self.resize(1280, 800)
+        self.setMinimumSize(960, 640)
 
         merkez = QWidget()
         self.setCentralWidget(merkez)
@@ -33,36 +34,49 @@ class AnaPencere(QMainWindow):
 
         # ---------- Sol menü ----------
         sol = QWidget()
-        sol.setFixedWidth(220)
-        sol.setStyleSheet("background: #0f172a;")
+        sol.setObjectName("solPanel")
+        sol.setFixedWidth(232)
         sol_duzen = QVBoxLayout(sol)
         sol_duzen.setContentsMargins(0, 0, 0, 0)
+        sol_duzen.setSpacing(2)
+
         logo = QLabel("F4E")
         logo.setObjectName("logo")
-        logo_alt = QLabel("Finans & Yatırım Takibi")
+        logo_alt = QLabel("Kişisel Finans & Yatırım")
         logo_alt.setObjectName("logoAlt")
+
+        ayirici = QFrame()
+        ayirici.setObjectName("solAyirici")
+        ayirici.setFrameShape(QFrame.HLine)
+
         self.menu = QListWidget()
         self.menu.setObjectName("yanMenu")
+        self.menu.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.menu.setSpacing(2)
+
         self.kullanici_etiketi = QLabel()
         self.kullanici_etiketi.setObjectName("kullaniciKutusu")
         self.kullanici_etiketi.setWordWrap(True)
+
         btn_cikis = QPushButton("Çıkış Yap")
-        btn_cikis.setStyleSheet("margin: 0 12px 12px 12px;")
+        btn_cikis.setObjectName("cikisBtn")
+        btn_cikis.setCursor(Qt.PointingHandCursor)
         btn_cikis.clicked.connect(self.cikis_istendi.emit)
-        for w in (logo, logo_alt, self.menu, self.kullanici_etiketi, btn_cikis):
+
+        for w in (logo, logo_alt, ayirici, self.menu, self.kullanici_etiketi, btn_cikis):
             sol_duzen.addWidget(w)
 
         # ---------- Sayfalar ----------
         self.yigin = QStackedWidget()
         self.sayfalar = [
-            ("🏠  Ana Panel", AnaPanelSayfasi()),
-            ("💼  Portföyüm", PortfoySayfasi()),
-            ("💰  Gelir / Gider", ButceSayfasi()),
-            ("📈  Piyasalar", PiyasalarSayfasi()),
-            ("📰  Haberler", HaberlerSayfasi()),
-            ("🤖  Graham AI", SohbetSayfasi()),
-            ("⭐  Abonelik Planları", AbonelikSayfasi()),
-            ("⚙️  Ayarlar", AyarlarSayfasi()),
+            ("Ana Panel", AnaPanelSayfasi()),
+            ("Portföyüm", PortfoySayfasi()),
+            ("Gelir / Gider", ButceSayfasi()),
+            ("Piyasalar", PiyasalarSayfasi()),
+            ("Haberler", HaberlerSayfasi()),
+            ("Graham AI", SohbetSayfasi()),
+            ("Abonelik Planları", AbonelikSayfasi()),
+            ("Ayarlar", AyarlarSayfasi()),
         ]
         for ad, sayfa in self.sayfalar:
             self.menu.addItem(ad)
@@ -89,6 +103,7 @@ class AnaPencere(QMainWindow):
             k = api.kullaniciyi_yenile()
         except Exception:  # noqa: BLE001
             k = api.kullanici or {}
-        self.kullanici_etiketi.setText(
-            f"👤 {k.get('full_name', '')}\n{k.get('email', '')}\n⭐ Plan: {k.get('subscription_plan', 'FREE')}"
-        )
+        ad = k.get("full_name", "")
+        eposta = k.get("email", "")
+        plan = k.get("subscription_plan", "FREE")
+        self.kullanici_etiketi.setText(f"{ad}\n{eposta}\nPlan: {plan}")

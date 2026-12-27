@@ -104,8 +104,10 @@ class ButceSayfasi(QWidget):
         g2 = QVBoxLayout(grp_grafik)
         self.grafik = CubukGrafik()
         g2.addWidget(self.grafik)
-        orta.addWidget(grp_limit)
-        orta.addWidget(grp_grafik)
+        orta.setSpacing(14)
+        self.grafik.setMinimumWidth(340)
+        orta.addWidget(grp_limit, 1)
+        orta.addWidget(grp_grafik, 1)
         duzen.addLayout(orta, 2)
 
         grp_kayit = QGroupBox("Kayıtlar")

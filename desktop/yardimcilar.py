@@ -8,7 +8,7 @@ from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (QApplication, QFrame, QHeaderView, QLabel, QMessageBox,
                              QTableWidget, QTableWidgetItem, QVBoxLayout)
 
-YESIL = "#16a34a"
+YESIL = "#15803d"
 KIRMIZI = "#dc2626"
 
 TUR_ADLARI = {
@@ -22,7 +22,7 @@ SEKTOR_ADLARI = {
     "durables": "Dayanıklı Tüketim", "holding": "Holding", "telecom": "Telekom",
     "crypto": "Kripto", "currency": "Döviz", "commodity": "Emtia", "none": "-",
 }
-ETKI_ADLARI = {"POSITIVE": "🟢 Olumlu", "NEUTRAL": "⚪ Nötr", "NEGATIVE": "🔴 Olumsuz"}
+ETKI_ADLARI = {"POSITIVE": "Olumlu", "NEUTRAL": "Nötr", "NEGATIVE": "Olumsuz"}
 
 
 # -------------------- Biçimlendirme --------------------
@@ -49,6 +49,13 @@ def renk(deger):
         return YESIL if float(deger) >= 0 else KIRMIZI
     except (TypeError, ValueError):
         return "#334155"
+
+
+def _sayisal_metin_mi(metin):
+    s = str(metin).strip()
+    if not s or s == "-":
+        return False
+    return s[0] in ("₺", "$", "€", "%", "+", "-") or s[0].isdigit()
 
 
 # -------------------- Arka plan iş parçacığı --------------------
@@ -119,8 +126,11 @@ def tablo_olustur(basliklar):
     t.setSelectionBehavior(QTableWidget.SelectRows)
     t.setSelectionMode(QTableWidget.SingleSelection)
     t.setAlternatingRowColors(True)
+    t.setShowGrid(False)
     t.verticalHeader().setVisible(False)
+    t.verticalHeader().setDefaultSectionSize(34)
     t.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+    t.horizontalHeader().setHighlightSections(False)
     return t
 
 
@@ -133,6 +143,10 @@ def tablo_doldur(tablo, satirlar, veri_listesi=None):
         for j, hucre in enumerate(satir):
             metin, hucre_rengi = (hucre if isinstance(hucre, tuple) else (hucre, None))
             item = QTableWidgetItem(str(metin))
+            if j > 0 and _sayisal_metin_mi(metin):
+                item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            else:
+                item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
             if hucre_rengi:
                 item.setForeground(QColor(hucre_rengi))
             if j == 0 and veri_listesi is not None:
@@ -151,15 +165,20 @@ def kart(baslik):
     """Ana panelde kullanılan özet kartı. (frame, değer etiketi, alt etiket) döner."""
     cerceve = QFrame()
     cerceve.setObjectName("kart")
+    cerceve.setMinimumHeight(102)
     duzen = QVBoxLayout(cerceve)
+    duzen.setContentsMargins(16, 14, 16, 14)
+    duzen.setSpacing(6)
     lbl_baslik = QLabel(baslik)
     lbl_baslik.setObjectName("kartBaslik")
     lbl_deger = QLabel("-")
     lbl_deger.setObjectName("kartDeger")
     lbl_alt = QLabel("")
     lbl_alt.setObjectName("kartAlt")
+    lbl_alt.setWordWrap(True)
     for w in (lbl_baslik, lbl_deger, lbl_alt):
         duzen.addWidget(w)
+    duzen.addStretch()
     return cerceve, lbl_deger, lbl_alt
 
 

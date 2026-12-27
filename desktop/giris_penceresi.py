@@ -11,15 +11,19 @@ class GirisPenceresi(QDialog):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("F4E - Giriş")
-        self.setFixedSize(420, 430)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
+        self.setFixedSize(470, 470)
 
         duzen = QVBoxLayout(self)
+        duzen.setContentsMargins(26, 22, 26, 20)
+        duzen.setSpacing(10)
         baslik = QLabel("F4E")
         baslik.setAlignment(Qt.AlignCenter)
         baslik.setStyleSheet("font-size: 28pt; font-weight: bold; color: #2563eb;")
         alt = QLabel("Yapay Zekâ Destekli Kişisel Finans ve Yatırım Takibi")
         alt.setAlignment(Qt.AlignCenter)
-        alt.setStyleSheet("color: #64748b;")
+        alt.setWordWrap(True)
+        alt.setStyleSheet("color: #64748b; font-size: 9.5pt; padding: 0 6px 4px 6px;")
         duzen.addWidget(baslik)
         duzen.addWidget(alt)
 
@@ -36,6 +40,9 @@ class GirisPenceresi(QDialog):
     def _giris_sekmesi(self):
         w = QWidget()
         form = QFormLayout(w)
+        form.setContentsMargins(14, 16, 14, 12)
+        form.setVerticalSpacing(11)
+        form.setHorizontalSpacing(12)
         self.txt_email = QLineEdit("demo@f4e.app")
         self.txt_sifre = QLineEdit("demo1234")
         self.txt_sifre.setEchoMode(QLineEdit.Password)
@@ -51,6 +58,9 @@ class GirisPenceresi(QDialog):
     def _kayit_sekmesi(self):
         w = QWidget()
         form = QFormLayout(w)
+        form.setContentsMargins(14, 16, 14, 12)
+        form.setVerticalSpacing(11)
+        form.setHorizontalSpacing(12)
         self.txt_k_ad = QLineEdit()
         self.txt_k_email = QLineEdit()
         self.txt_k_sifre = QLineEdit()

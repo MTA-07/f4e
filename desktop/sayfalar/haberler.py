@@ -25,7 +25,7 @@ class HaberlerSayfasi(QWidget):
         self.txt_ara = QLineEdit(placeholderText="Haberlerde ara...")
         self.txt_ara.returnPressed.connect(lambda: self.yenile())
         ust.addWidget(self.txt_ara)
-        self.btn_cek = QPushButton("🔄 Güncel Haberleri Çek")
+        self.btn_cek = QPushButton("Güncel Haberleri Çek")
         self.btn_cek.setObjectName("birincil")
         self.btn_cek.clicked.connect(lambda: self.yenile(canli=True))
         ust.addWidget(self.btn_cek)
@@ -47,9 +47,9 @@ class HaberlerSayfasi(QWidget):
         self.txt_detay = QTextBrowser()
         gd.addWidget(self.txt_detay, 2)
         butonlar = QHBoxLayout()
-        self.btn_ac = QPushButton("🌐 Haberi Tarayıcıda Aç")
+        self.btn_ac = QPushButton("Haberi Tarayıcıda Aç")
         self.btn_ac.clicked.connect(self._tarayicida_ac)
-        self.btn_ai = QPushButton("✨ Graham AI ile Analiz Et")
+        self.btn_ai = QPushButton("Graham AI ile Analiz Et")
         self.btn_ai.clicked.connect(self._ai_analiz)
         butonlar.addWidget(self.btn_ac)
         butonlar.addWidget(self.btn_ai)
@@ -71,13 +71,13 @@ class HaberlerSayfasi(QWidget):
 
     def _hata(self, mesaj):
         self.btn_cek.setEnabled(True)
-        self.btn_cek.setText("🔄 Güncel Haberleri Çek")
+        self.btn_cek.setText("Güncel Haberleri Çek")
         from yardimcilar import hata_goster
         hata_goster(mesaj)
 
     def _goster(self, d):
         self.btn_cek.setEnabled(True)
-        self.btn_cek.setText("🔄 Güncel Haberleri Çek")
+        self.btn_cek.setText("Güncel Haberleri Çek")
         self.haberler = {a["id"]: a for a in d.get("articles", [])}
         self.portfoy_sembolleri = [s.replace(".IS", "") for s in d.get("portfolio_symbols", [])]
         self.lbl_guncelleme.setText(f"{len(self.haberler)} haber · Son güncelleme: {d.get('updated_at', '-')}")
@@ -127,7 +127,7 @@ class HaberlerSayfasi(QWidget):
         def bitti(sonuc):
             self.btn_ai.setEnabled(True)
             if sonuc.get("locked"):
-                self.txt_ai.setHtml("🔒 Haber analizi mevcut planınızda kilitli. "
+                self.txt_ai.setHtml("Haber analizi mevcut planınızda kilitli. "
                                     "Abonelik Planları sayfasından planınızı yükseltebilirsiniz.")
             else:
                 self.txt_ai.setHtml((sonuc.get("content") or sonuc.get("analysis") or str(sonuc)).replace("\n", "<br>"))

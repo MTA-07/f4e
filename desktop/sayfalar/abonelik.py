@@ -69,7 +69,7 @@ class AbonelikSayfasi(QWidget):
             ozellikler.setWordWrap(True)
 
             aktif_mi = p["code"] == mevcut["code"]
-            btn = QPushButton("✓ Mevcut Planınız" if aktif_mi else f"{p['name_tr']} Seç")
+            btn = QPushButton("Mevcut Planınız" if aktif_mi else f"{p['name_tr']} Seç")
             btn.setEnabled(not aktif_mi)
             if not aktif_mi and p["code"] != "FREE":
                 btn.setObjectName("birincil")

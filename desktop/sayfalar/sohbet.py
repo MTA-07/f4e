@@ -23,13 +23,13 @@ class SohbetSayfasi(QWidget):
         duzen.setContentsMargins(24, 20, 24, 20)
 
         ust = QHBoxLayout()
-        ust.addWidget(sayfa_basligi("🤖 Graham AI Finans Asistanı"))
+        ust.addWidget(sayfa_basligi("Graham AI Finans Asistanı"))
         ust.addStretch()
         self.lbl_hak = QLabel("")
         ust.addWidget(self.lbl_hak)
         duzen.addLayout(ust)
 
-        self.lbl_kilit = QLabel("🔒 Graham AI, Ücretsiz planda kilitlidir. Sohbeti kullanmak için "
+        self.lbl_kilit = QLabel("Graham AI, Ücretsiz planda kilitlidir. Sohbeti kullanmak için "
                                 "'Abonelik Planları' sayfasından Basic veya üzeri bir plana geçin.")
         self.lbl_kilit.setObjectName("uyariKutusu")
         self.lbl_kilit.setWordWrap(True)

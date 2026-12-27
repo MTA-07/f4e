@@ -16,7 +16,7 @@ class AyarlarSayfasi(QWidget):
         super().__init__()
         duzen = QVBoxLayout(self)
         duzen.setContentsMargins(24, 20, 24, 20)
-        duzen.addWidget(sayfa_basligi("⚙️ Ayarlar"))
+        duzen.addWidget(sayfa_basligi("Ayarlar"))
 
         izgara = QGridLayout()
         izgara.addWidget(self._profil_grubu(), 0, 0)
@@ -26,9 +26,9 @@ class AyarlarSayfasi(QWidget):
         duzen.addLayout(izgara, 1)
 
         alt = QHBoxLayout()
-        btn_ornek = QPushButton("📦 Örnek Verileri Yükle")
+        btn_ornek = QPushButton("Örnek Verileri Yükle")
         btn_ornek.clicked.connect(self.ornek_veri_yukle)
-        btn_sil = QPushButton("🗑️ Hesabımı Sil")
+        btn_sil = QPushButton("Hesabımı Sil")
         btn_sil.setObjectName("tehlike")
         btn_sil.clicked.connect(self.hesap_sil)
         alt.addWidget(btn_ornek)
@@ -54,7 +54,7 @@ class AyarlarSayfasi(QWidget):
         return grp
 
     def _openrouter_grubu(self):
-        grp = QGroupBox("🤖 OpenRouter Yapay Zekâ Bağlantısı")
+        grp = QGroupBox("OpenRouter Yapay Zekâ Bağlantısı")
         form = QFormLayout(grp)
         self.lbl_or_durum = QLabel("-")
         self.txt_or_key = QLineEdit(placeholderText="sk-or-v1-... (değiştirmek için girin)")
@@ -117,7 +117,7 @@ class AyarlarSayfasi(QWidget):
 
         or_cfg = plan.get("openrouter", {})
         bagli = or_cfg.get("connected")
-        self.lbl_or_durum.setText(f"✅ Bağlı ({or_cfg.get('masked_key')})" if bagli else "⚪ Bağlı değil (yerleşik motor aktif)")
+        self.lbl_or_durum.setText(f"Bağlı ({or_cfg.get('masked_key')})" if bagli else "Bağlı değil (yerleşik motor aktif)")
         self.cmb_or_model.clear()
         for m in or_cfg.get("available_models", []):
             self.cmb_or_model.addItem(m["name"], m["id"])

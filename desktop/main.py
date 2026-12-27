@@ -1,3 +1,4 @@
+from PyQt5.QtCore import Qt
 """
 F4E Masaüstü Uygulaması (PyQt5) - Başlangıç noktası.
 
@@ -46,6 +47,7 @@ def backend_baslat():
 
 
 def main():
+    QApplication.setAttribute(Qt.AA_DisableWindowContextHelpButton, True)
     uygulama = QApplication(sys.argv)
     from stil import STIL
     uygulama.setStyleSheet(STIL)
