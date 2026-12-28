@@ -1,19 +1,10 @@
-from PyQt5.QtCore import Qt
-"""
-F4E Masaüstü Uygulaması (PyQt5) - Başlangıç noktası.
-
-Çalıştırma:  python desktop/main.py   (veya kök klasördeki "F4E_Baslat.bat")
-
-1. Python FastAPI backend'i (port 8000) arka planda otomatik başlatılır.
-2. Giriş penceresi açılır.
-3. Başarılı girişten sonra ana pencere gösterilir.
-"""
 import os
 import socket
 import sys
 import threading
 import time
 
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QMessageBox
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
