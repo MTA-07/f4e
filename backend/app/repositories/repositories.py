@@ -46,12 +46,22 @@ class PortfoyRepository(TemelRepository[Portfoy]):
         )
 
 
+def _arama_norm(metin: str) -> str:
+    m = (metin or "").strip().replace("İ", "i").replace("I", "ı").lower()
+    donusum = str.maketrans("çğıöşü", "cgiosu")
+    return m + " " + m.translate(donusum)
+
+
 class VarlikRepository(TemelRepository[Varlik]):
     def __init__(self, db: Session):
         super().__init__(db, Varlik)
 
     def get_by_symbol(self, symbol: str) -> Optional[Varlik]:
-        return self.db.query(Varlik).filter(Varlik.symbol == symbol.upper().strip()).first()
+        s = (symbol or "").upper().strip()
+        bulunan = self.db.query(Varlik).filter(Varlik.symbol == s).first()
+        if not bulunan and s and "." not in s:
+            bulunan = self.db.query(Varlik).filter(Varlik.symbol == f"{s}.IS").first()
+        return bulunan
 
     def search(
         self,
@@ -61,13 +71,27 @@ class VarlikRepository(TemelRepository[Varlik]):
     ) -> List[Varlik]:
         q = self.db.query(Varlik)
         if exchange and exchange != "ALL":
-            q = q.filter(Varlik.exchange == exchange)
+            if exchange == "COMMODITY":
+                q = q.filter(Varlik.asset_type == "COMMODITY")
+            else:
+                q = q.filter(Varlik.exchange == exchange)
         if sector and sector != "ALL":
             q = q.filter(Varlik.sector == sector)
-        if query_text:
-            like = f"%{query_text.strip()}%"
-            q = q.filter((Varlik.symbol.ilike(like)) | (Varlik.name.ilike(like)))
-        return q.order_by(Varlik.symbol.asc()).all()
+        kayitlar = q.order_by(Varlik.symbol.asc()).all()
+        if query_text and query_text.strip():
+            aranan = (
+                query_text.strip()
+                .replace("İ", "i")
+                .replace("I", "ı")
+                .lower()
+                .translate(str.maketrans("çğıöşü", "cgiosu"))
+            )
+            kayitlar = [
+                v
+                for v in kayitlar
+                if aranan in _arama_norm(v.symbol) or aranan in _arama_norm(v.name)
+            ]
+        return kayitlar
 
 
 class IslemRepository(TemelRepository[Islem]):

@@ -1,3 +1,4 @@
+from PyQt5.QtCore import QTimer
 from PyQt5.QtWidgets import (QComboBox, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
                              QVBoxLayout, QWidget)
 
@@ -5,13 +6,19 @@ from api_client import api
 from yardimcilar import (SEKTOR_ADLARI, arka_planda, kart, para, renk, sayfa_basligi,
                          secili_veri, tablo_doldur, tablo_olustur, yuzde)
 
-BORSALAR = [("BIST", "Borsa İstanbul"), ("NASDAQ", "NASDAQ"), ("NYSE", "NYSE"),
-            ("CRYPTO", "Kripto Para"), ("FOREX", "Döviz"), ("COMMODITY", "Emtia / Altın")]
+BORSALAR = [("BIST", "Borsa İstanbul"), ("ALL", "Tüm Piyasalar"), ("NASDAQ", "NASDAQ"),
+            ("NYSE", "NYSE"), ("CRYPTO", "Kripto Para"), ("FOREX", "Döviz"),
+            ("COMMODITY", "Emtia / Altın")]
 
 
 class PiyasalarSayfasi(QWidget):
     def __init__(self):
         super().__init__()
+        self._arama_zamanlayici = QTimer(self)
+        self._arama_zamanlayici.setSingleShot(True)
+        self._arama_zamanlayici.setInterval(380)
+        self._arama_zamanlayici.timeout.connect(lambda: self.yenile())
+
         duzen = QVBoxLayout(self)
         duzen.setContentsMargins(24, 20, 24, 20)
 
@@ -23,9 +30,18 @@ class PiyasalarSayfasi(QWidget):
             self.cmb_borsa.addItem(ad, kod)
         self.cmb_borsa.activated.connect(lambda: self.yenile())
         ust.addWidget(self.cmb_borsa)
-        self.txt_ara = QLineEdit(placeholderText="Sembol veya ad ara...")
-        self.txt_ara.returnPressed.connect(lambda: self.yenile())
+
+        self.txt_ara = QLineEdit(placeholderText="Tüm piyasalarda sembol veya şirket ara...")
+        self.txt_ara.setClearButtonEnabled(True)
+        self.txt_ara.setMinimumWidth(240)
+        self.txt_ara.returnPressed.connect(self._hemen_ara)
+        self.txt_ara.textChanged.connect(self._metin_degisti)
         ust.addWidget(self.txt_ara)
+
+        self.btn_ara = QPushButton("Ara")
+        self.btn_ara.clicked.connect(self._hemen_ara)
+        ust.addWidget(self.btn_ara)
+
         self.btn_canli = QPushButton("⟳ Canlı Fiyatları Yenile")
         self.btn_canli.setObjectName("birincil")
         self.btn_canli.clicked.connect(lambda: self.yenile(canli=True))
@@ -40,15 +56,15 @@ class PiyasalarSayfasi(QWidget):
             self.endeks_duzeni.addWidget(k)
         duzen.addLayout(self.endeks_duzeni)
 
-        grp_tum = QGroupBox("Tüm Varlıklar")
-        g1 = QVBoxLayout(grp_tum)
+        self.grp_tum = QGroupBox("Tüm Varlıklar")
+        g1 = QVBoxLayout(self.grp_tum)
         self.tbl_tum = tablo_olustur(["Sembol", "Ad", "Sektör", "Fiyat", "Günlük Değişim"])
         self.tbl_tum.doubleClicked.connect(lambda: self._detay_ac(self.tbl_tum))
         g1.addWidget(self.tbl_tum)
         self.lbl_guncelleme = QLabel("")
         self.lbl_guncelleme.setObjectName("bilgiNotu")
         g1.addWidget(self.lbl_guncelleme)
-        duzen.addWidget(grp_tum, 3)
+        duzen.addWidget(self.grp_tum, 3)
 
         alt = QHBoxLayout()
         grp_y = QGroupBox("En Çok Yükselenler")
@@ -69,23 +85,41 @@ class PiyasalarSayfasi(QWidget):
             alt.addWidget(g)
         duzen.addLayout(alt, 2)
 
+    def _metin_degisti(self, _metin):
+        self._arama_zamanlayici.start()
+
+    def _hemen_ara(self):
+        self._arama_zamanlayici.stop()
+        self.yenile()
+
     def yenile(self, canli=False):
         self.btn_canli.setEnabled(False)
+        self.btn_ara.setEnabled(False)
         self.btn_canli.setText("Yükleniyor...")
         borsa = self.cmb_borsa.currentData()
-        arka_planda(lambda: api.get("/markets", exchange=borsa, q=self.txt_ara.text().strip(),
+        sorgu = self.txt_ara.text().strip()
+        arka_planda(lambda: api.get("/markets", exchange=borsa, q=sorgu,
                                     limit=5, refresh="true" if canli else None),
                     self._goster, self._hata)
 
     def _hata(self, mesaj):
         self.btn_canli.setEnabled(True)
+        self.btn_ara.setEnabled(True)
         self.btn_canli.setText("⟳ Canlı Fiyatları Yenile")
         from yardimcilar import hata_goster
         hata_goster(mesaj)
 
     def _goster(self, d):
         self.btn_canli.setEnabled(True)
+        self.btn_ara.setEnabled(True)
         self.btn_canli.setText("⟳ Canlı Fiyatları Yenile")
+        sorgu = self.txt_ara.text().strip()
+        liste_tum = d.get("all_assets", [])
+        if sorgu:
+            self.grp_tum.setTitle(f"Arama Sonuçları ({len(liste_tum)} varlık)")
+        else:
+            self.grp_tum.setTitle("Tüm Varlıklar")
+
         for i, (k, baslik, deger, alt) in enumerate(self.endeks_kartlari):
             if i < len(d.get("indices", [])):
                 e = d["indices"][i]
@@ -104,7 +138,7 @@ class PiyasalarSayfasi(QWidget):
                 return [a["symbol"], a["name"], SEKTOR_ADLARI.get(a["sector"], a["sector"]), fiyat, degisim]
             return [a["symbol"], fiyat, degisim]
 
-        for tablo, liste, tam in ((self.tbl_tum, d["all_assets"], True),
+        for tablo, liste, tam in ((self.tbl_tum, liste_tum, True),
                                   (self.tbl_yukselen, d["gainers"], False),
                                   (self.tbl_dusen, d["losers"], False)):
             tablo_doldur(tablo, [satir(a, tam) for a in liste], [a["symbol"] for a in liste])
@@ -112,8 +146,11 @@ class PiyasalarSayfasi(QWidget):
             [SEKTOR_ADLARI.get(s["sector"], s["sector"]), (yuzde(s["avg_change_pct"]), renk(s["avg_change_pct"]))]
             for s in d.get("sector_performance", [])
         ])
-        self.lbl_guncelleme.setText(f"Son güncelleme: {d.get('updated_at', '-')}  ·  "
-                                    "Detay için bir satıra çift tıklayın.")
+        if sorgu and not liste_tum:
+            self.lbl_guncelleme.setText(f"'{sorgu}' için eşleşen varlık bulunamadı.")
+        else:
+            self.lbl_guncelleme.setText(f"Son güncelleme: {d.get('updated_at', '-')}  ·  "
+                                        "Detay için bir satıra çift tıklayın.")
 
     def _detay_ac(self, tablo):
         sembol = secili_veri(tablo)

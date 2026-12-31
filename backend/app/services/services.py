@@ -426,6 +426,82 @@ class PiyasaServisi:
                 v.price_cache.updated_at = simdi
         self.db.commit()
 
+    def uzak_sembol_ara_ve_ekle(self, sorgu: str) -> int:
+        metin = (sorgu or "").strip()
+        if len(metin) < 2:
+            return 0
+        bind = self.db.get_bind()
+        vt_adi = getattr(getattr(bind, "url", None), "database", None)
+        if vt_adi in (None, "", ":memory:"):
+            return 0
+        import httpx
+        from urllib.parse import quote_plus
+
+        url = f"https://query1.finance.yahoo.com/v1/finance/search?q={quote_plus(metin)}&quotesCount=6&newsCount=0"
+        basliklar = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+        try:
+            with httpx.Client(timeout=3.5, headers=basliklar, follow_redirects=True) as istemci:
+                yanit = istemci.get(url)
+                if yanit.status_code != 200:
+                    return 0
+                adaylar = yanit.json().get("quotes") or []
+        except Exception:
+            return 0
+
+        eklenen = 0
+        simdi = datetime.utcnow()
+        for aday in adaylar[:5]:
+            sembol_ham = str(aday.get("symbol") or "").upper().strip()
+            tur_ham = str(aday.get("quoteType") or "").upper().strip()
+            borsa_ham = str(aday.get("exchange") or aday.get("exchDisp") or "").upper().strip()
+            ad = str(aday.get("shortname") or aday.get("longname") or sembol_ham).strip()
+            if not sembol_ham or tur_ham not in ("EQUITY", "CRYPTOCURRENCY", "ETF"):
+                continue
+
+            if sembol_ham.endswith(".IS") or borsa_ham in ("IST", "BIST"):
+                sembol = sembol_ham if sembol_ham.endswith(".IS") else f"{sembol_ham}.IS"
+                borsa, varlik_turu, para_birimi = "BIST", "BIST_STOCK", "TRY"
+            elif tur_ham == "CRYPTOCURRENCY" or sembol_ham.endswith("-USD"):
+                sembol = sembol_ham[:-4] if sembol_ham.endswith("-USD") else sembol_ham
+                borsa, varlik_turu, para_birimi = "CRYPTO", "CRYPTO", "USD"
+            elif any(k in borsa_ham for k in ("NMS", "NGM", "NCM", "NAS", "NASDAQ")):
+                sembol, borsa, varlik_turu, para_birimi = sembol_ham, "NASDAQ", "US_STOCK", "USD"
+            elif any(k in borsa_ham for k in ("NYQ", "NYS", "NYSE", "PCX", "ASE")):
+                sembol, borsa, varlik_turu, para_birimi = sembol_ham, "NYSE", "US_STOCK", "USD"
+            else:
+                continue
+
+            if self.db.query(Varlik).filter(Varlik.symbol == sembol).first():
+                continue
+
+            gecici = Varlik(
+                symbol=sembol,
+                name=ad[:120],
+                asset_type=varlik_turu,
+                exchange=borsa,
+                currency=para_birimi,
+                sector="general",
+            )
+            fiyat_sonuc = self._saglayici_sec(gecici).fiyat_getir(sembol)
+            if not fiyat_sonuc or fiyat_sonuc[0] <= 0:
+                continue
+
+            self.db.add(gecici)
+            self.db.flush()
+            self.db.add(
+                FiyatOnbellegi(
+                    asset_id=gecici.id,
+                    price=fiyat_sonuc[0],
+                    change_pct=fiyat_sonuc[1],
+                    updated_at=simdi,
+                )
+            )
+            eklenen += 1
+
+        if eklenen > 0:
+            self.db.commit()
+        return eklenen
+
     def piyasa_ekrani_verisi(
         self,
         exchange: str = "BIST",
@@ -434,7 +510,12 @@ class PiyasaServisi:
         limit: int = 10,
         force_refresh: bool = False,
     ) -> Dict[str, Any]:
-        varliklar = self.asset_repo.search(exchange=exchange, sector=sector, query_text=search_text)
+        arama_var = bool(search_text and search_text.strip())
+        etkin_borsa = "ALL" if arama_var else exchange
+        varliklar = self.asset_repo.search(exchange=etkin_borsa, sector=sector, query_text=search_text)
+        if arama_var and not varliklar:
+            if self.uzak_sembol_ara_ve_ekle(search_text) > 0:
+                varliklar = self.asset_repo.search(exchange="ALL", sector=sector, query_text=search_text)
         if force_refresh:
             self.toplu_canli_fiyat_yenile(varliklar)
 
